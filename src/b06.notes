@@ -1,0 +1,10 @@
+# Banco 6: solo datos, el fondo de las galaxias.
+D 0x8000 0x94EB IMAGEN_4  El fondo de las galaxias, arriba a la izquierda: 128 x 106 bytes comprimidos
+F 0x8000 32
+D 0x94EB 0xA44A IMAGEN_5  El fondo de las galaxias, arriba a la derecha: 128 x 106 bytes comprimidos
+F 0x94EB 32
+D 0xA44A 0xB33E IMAGEN_6  El fondo de las galaxias, abajo a la izquierda: 128 x 106 bytes comprimidos
+F 0xA44A 32
+D 0xB33E 0xC000 IMAGEN_7_1  El fondo de las galaxias, abajo a la derecha: 128 x 106 bytes comprimidos (sigue en el banco siguiente)
+F 0xB33E 32
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

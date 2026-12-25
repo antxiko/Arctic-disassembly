@@ -1,0 +1,10 @@
+# Banco 2: solo datos, la hoja y la presentacion.
+D 0x8000 0x9E82 HOJA  La hoja de casillas, agujas, bolas y luces: 256 x 120 bytes comprimidos; b00:510A la lleva a la pagina 1
+F 0x8000 32
+D 0x9E82 0xA68B RESTO_HOJA  Trozos comprimidos de hojas anteriores (con las flechas naranjas): no los lee nadie
+F 0x9E82 32
+D 0xA68B 0xB385 IMAGEN_0  La presentacion, arriba a la izquierda: 128 x 106 bytes comprimidos
+F 0xA68B 32
+D 0xB385 0xC000 IMAGEN_1_1  La presentacion, arriba a la derecha: 128 x 106 bytes comprimidos (sigue en el banco siguiente)
+F 0xB385 32
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

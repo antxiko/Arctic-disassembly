@@ -1,0 +1,21 @@
+0x4010  # INIT: la cabecera AB de 0x4000 apunta aqui
+0x4098  # se copia a 0xF080 (404E-4057) y se llama alli: pone un banco
+# --- codigo que ningun salto del cartucho alcanza (buscadas las llamadas, los saltos relativos y las palabras de 16 bits)
+0x43B9  # mira tres sitios por el disparo
+0x43CB  # mezcla teclado y mandos en 0xC00C y 0xC00D
+0x4742  # rellena un rectangulo (HMMV)
+0x4789  # mueve una franja en vertical (YMMM)
+0x47CD  # segunda entrada de la linea recta
+0x49A6  # pone un sprite
+0x49ED  # pone un sprite haciendo OR a su dibujo
+0x4A6F  # devuelve H.TIMI
+0x4A7D  # espera un cuadro
+0x4B73  # otro valor de B para la rutina de efectos, saltado por el jr de 4B71
+0x4FB5  # copia un dibujo, primera variante
+0x4FC2  # copia un dibujo, segunda variante
+0x4FDC  # copia un dibujo de la segunda mitad de la ROM
+0x518C  # copia 12 x 12 con otro tratamiento del color
+0x573F  # menu: velocidad 3 al bajar de 1
+0x5753  # menu: velocidad 0 al pasar de 3
+0x5765  # menu: escenario 12 al bajar de 0
+0x5779  # menu: escenario 0 al pasar del ultimo

@@ -1,0 +1,15 @@
+# Banco 3: solo datos, la presentacion, el cuadro de CONFIG, las cifras y el rotulo.
+D 0x8000 0x8540 IMAGEN_1_2  La presentacion, arriba a la derecha: 128 x 106 bytes comprimidos (continuacion)
+F 0x8000 32
+D 0x8540 0x8D0F IMAGEN_2  La presentacion, abajo a la izquierda: 128 x 106 bytes comprimidos
+F 0x8540 32
+D 0x8D0F 0x935A IMAGEN_3  La presentacion, abajo a la derecha: 128 x 106 bytes comprimidos
+F 0x8D0F 32
+D 0x935A 0xAEDA CUADRO_CONFIG  El cuadro de CONFIG: 88 bytes x 80 lineas, sin comprimir
+F 0x935A 44
+D 0xAEDA 0xB1FA CIFRAS_DIB  Las diez cifras: 8 bytes x 10 lineas cada una; el color 15 es transparente
+F 0xAEDA 8
+D 0xB1FA 0xBF0E ROTULO  El rotulo ARCTIC, ACTIVE RAIL PLAYING: 108 bytes x 31 lineas; el color 15 es transparente
+F 0xB1FA 54
+D 0xBF0E 0xC000 SOBRA_B3  Relleno que no lee nadie
+F 0xBF0E 32

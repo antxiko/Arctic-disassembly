@@ -1,0 +1,109 @@
+# Banco 4: solo datos, las capas de los 32 escenarios.
+D 0x8000 0x8130 CAPA_00_0  Escenario 0, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x8000 32
+D 0x8130 0x8285 CAPA_01_0  Escenario 1, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0x8130 32
+D 0x8285 0x83D5 CAPA_02_0  Escenario 2, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x8285 32
+D 0x83D5 0x8502 CAPA_02_1  Escenario 2, capa 1: 32 x 30 casillas comprimidas, por filas
+F 0x83D5 32
+D 0x8502 0x8625 CAPA_03_0  Escenario 3, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x8502 32
+D 0x8625 0x86F9 CAPA_03_1  Escenario 3, capa 1: 32 x 30 casillas comprimidas, por columnas
+F 0x8625 32
+D 0x86F9 0x8843 CAPA_03_2  Escenario 3, capa 2: 32 x 30 casillas comprimidas, por filas
+F 0x86F9 32
+D 0x8843 0x89CF CAPA_04_0  Escenario 4, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0x8843 32
+D 0x89CF 0x8A4F CAPA_05_0  Escenario 5, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0x89CF 32
+D 0x8A4F 0x8BEB CAPA_06_0  Escenario 6, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x8A4F 32
+D 0x8BEB 0x8C5E CAPA_07_0  Escenario 7, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x8BEB 32
+D 0x8C5E 0x8DAA CAPA_07_1  Escenario 7, capa 1: 32 x 30 casillas comprimidas, por columnas
+F 0x8C5E 32
+D 0x8DAA 0x8E96 CAPA_07_2  Escenario 7, capa 2: 32 x 30 casillas comprimidas, por filas
+F 0x8DAA 32
+D 0x8E96 0x8FD4 CAPA_08_0  Escenario 8, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x8E96 32
+D 0x8FD4 0x907F CAPA_09_0  Escenario 9, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0x8FD4 32
+D 0x907F 0x91B8 CAPA_09_1  Escenario 9, capa 1: 32 x 30 casillas comprimidas, por filas
+F 0x907F 32
+D 0x91B8 0x9235 CAPA_09_2  Escenario 9, capa 2: 32 x 30 casillas comprimidas, por columnas
+F 0x91B8 32
+D 0x9235 0x92E5 CAPA_10_0  Escenario 10, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x9235 32
+D 0x92E5 0x9433 CAPA_10_1  Escenario 10, capa 1: 32 x 30 casillas comprimidas, por columnas
+F 0x92E5 32
+D 0x9433 0x94C1 CAPA_10_2  Escenario 10, capa 2: 32 x 30 casillas comprimidas, por filas
+F 0x9433 32
+D 0x94C1 0x9516 CAPA_11_0  Escenario 11, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x94C1 32
+D 0x9516 0x95FB CAPA_11_1  Escenario 11, capa 1: 32 x 30 casillas comprimidas, por filas
+F 0x9516 32
+D 0x95FB 0x971D CAPA_11_2  Escenario 11, capa 2: 32 x 30 casillas comprimidas, por filas
+F 0x95FB 32
+D 0x971D 0x98E7 CAPA_12_0  Escenario 12, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0x971D 32
+D 0x98E7 0x99DD CAPA_13_0  Escenario 13, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x98E7 32
+D 0x99DD 0x9A62 CAPA_13_1  Escenario 13, capa 1: 32 x 30 casillas comprimidas, por columnas
+F 0x99DD 32
+D 0x9A62 0x9B01 CAPA_13_2  Escenario 13, capa 2: 32 x 30 casillas comprimidas, por filas
+F 0x9A62 32
+D 0x9B01 0x9CA4 CAPA_14_0  Escenario 14, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x9B01 32
+D 0x9CA4 0x9D79 CAPA_14_1  Escenario 14, capa 1: 32 x 30 casillas comprimidas, por filas
+F 0x9CA4 32
+D 0x9D79 0x9EBE CAPA_15_0  Escenario 15, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0x9D79 32
+D 0x9EBE 0xA104 CAPA_16_0  Escenario 16, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0x9EBE 32
+D 0xA104 0xA18F CAPA_17_0  Escenario 17, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xA104 32
+D 0xA18F 0xA26E CAPA_17_1  Escenario 17, capa 1: 32 x 30 casillas comprimidas, por columnas
+F 0xA18F 32
+D 0xA26E 0xA291 CAPA_17_2  Escenario 17, capa 2: 32 x 30 casillas comprimidas, por columnas
+F 0xA26E 32
+D 0xA291 0xA2E0 CAPA_18_0  Escenario 18, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xA291 32
+D 0xA2E0 0xA359 CAPA_18_1  Escenario 18, capa 1: 32 x 30 casillas comprimidas, por columnas
+F 0xA2E0 32
+D 0xA359 0xA3A8 CAPA_18_2  Escenario 18, capa 2: 32 x 30 casillas comprimidas, por filas
+F 0xA359 32
+D 0xA3A8 0xA570 CAPA_19_0  Escenario 19, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xA3A8 32
+D 0xA570 0xA78D CAPA_20_0  Escenario 20, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xA570 32
+D 0xA78D 0xA8D8 CAPA_21_0  Escenario 21, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0xA78D 32
+D 0xA8D8 0xA9CB CAPA_22_0  Escenario 22, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xA8D8 32
+D 0xA9CB 0xAB6D CAPA_23_0  Escenario 23, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xA9CB 32
+D 0xAB6D 0xACEA CAPA_24_0  Escenario 24, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0xAB6D 32
+D 0xACEA 0xAD8E CAPA_25_0  Escenario 25, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xACEA 32
+D 0xAD8E 0xADEC CAPA_25_1  Escenario 25, capa 1: 32 x 30 casillas comprimidas, por columnas
+F 0xAD8E 32
+D 0xADEC 0xAF4A CAPA_26_0  Escenario 26, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xADEC 32
+D 0xAF4A 0xB0FF CAPA_27_0  Escenario 27, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xAF4A 32
+D 0xB0FF 0xB290 CAPA_28_0  Escenario 28, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xB0FF 32
+D 0xB290 0xB39A CAPA_29_0  Escenario 29, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xB290 32
+D 0xB39A 0xB535 CAPA_30_0  Escenario 30, capa 0: 32 x 30 casillas comprimidas, por filas
+F 0xB39A 32
+D 0xB535 0xB59D CAPA_31_0  Escenario 31, capa 0: 32 x 30 casillas comprimidas, por columnas
+F 0xB535 32
+D 0xB59D 0xB5C5 CAPA_31_1  Escenario 31, capa 1: 32 x 30 casillas comprimidas, por columnas
+F 0xB59D 32
+D 0xB5C5 0xB62D CAPA_31_2  Escenario 31, capa 2: 32 x 30 casillas comprimidas, por columnas
+F 0xB5C5 32
+D 0xB62D 0xC000 SOBRA_B4  Relleno: cuatro ceros, un 0x10 y 0xFF hasta el final
+F 0xB62D 32

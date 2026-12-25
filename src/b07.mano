@@ -1,0 +1,11 @@
+# Banco 7: solo datos, el final del de las galaxias y medio de los asteroides.
+D 0x8000 0x83A4 IMAGEN_7_2  El fondo de las galaxias, abajo a la derecha: 128 x 106 bytes comprimidos (continuacion)
+F 0x8000 32
+D 0x83A4 0x8465 RESTO_FONDO_2  Otro trozo comprimido de un fondo: no lo lee nadie
+F 0x83A4 32
+D 0x8465 0x9501 IMAGEN_8  El fondo de los asteroides, arriba a la izquierda: 128 x 106 bytes comprimidos
+F 0x8465 32
+D 0x9501 0xBDBE IMAGEN_9  El fondo de los asteroides, arriba a la derecha: 128 x 106 bytes comprimidos
+F 0x9501 32
+D 0xBDBE 0xC000 SOBRA_B7  Relleno que no lee nadie
+F 0xBDBE 32

@@ -1,0 +1,6 @@
+# --- codigo que ningun salto del cartucho alcanza
+0x824F  # pasa de escenario contando hasta 13
+0x9F23  # cola de mover_bola, duplicada
+0x9F26  # y lo que le sigue
+0xA1F9  # compara y vuelve
+0x9FB9  # un ret que el `jr` de 9FB7 salta

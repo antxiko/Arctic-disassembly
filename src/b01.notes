@@ -1,0 +1,1526 @@
+# Banco 1: en 0x8000 siempre que corre el juego. Bucle, teclas, bolas, tablas de los escenarios.
+D 0x8000 0x8003 HUECO  Tres ceros
+B 0x8003 ===== EL JUEGO =====
+L 0x8003 cambia_carga  Cambia entre ver como se dibuja el escenario y dibujarlo a oscuras
+L 0x800C juego  Titulo, y segun la tecla la partida o la lista de melodias
+C 0x8012 la presentacion, desde negro
+C 0x8018 ARCTIC MAIN BGM
+C 0x8021 izquierda: la lista
+C 0x8027 el primer escenario
+C 0x8034 velocidad 2
+C 0x8037 la musica del titulo se apaga
+L 0x803C carga  Dibuja el escenario CA27 desde cero
+C 0x8042 con ESC apretado al cargar...
+C 0x8044 ...se cambia la manera de dibujar
+C 0x804D paleta ya puesta: se ve como se va pintando. Pero C8DE es aun la del tablero anterior: la ficha se lee luego (52BD)
+C 0x8050 ORDEN: 31 numeros, del 0 al 30, en su orden
+C 0x805F una de ocho melodias, segun el numero
+C 0x8061 de la 5 a la 12
+C 0x8066 las agujas, en su postura de salida
+C 0x8069 fondo y recuadros
+C 0x806C sombras
+C 0x806F vias
+C 0x8074 la melodia se apaga
+C 0x8077 la hoja de bolas y el original limpio
+C 0x8086 a oscuras: ahora se enciende
+L 0x8089 empieza  Bolas en su sitio y a esperar RETURN. Aqui se vuelve si CONFIG no ha cambiado de escenario
+C 0x808E las fichas de las bolas
+C 0x8091 dibujadas
+C 0x8097 los hoyos, como si todas acabaran de llegar
+C 0x809A doce vueltas: el parpadeo entero de los hoyos
+C 0x80A6 las agujas que se quedaron cambiadas
+L 0x80A9 espera_return  ESC abre CONFIG; RETURN empieza
+C 0x80A9 espera entre mirada y mirada
+C 0x80C0 ARCTIC GAME BGM
+C 0x80C5 el reloj del MSX2 a cero: el tiempo de la partida
+C 0x80C8 todas las bolas salen a la vez
+C 0x80CB y los hoyos se apagan
+L 0x80CE vuelta  Una vuelta del juego
+C 0x80CE una tecla, como mucho una cosa
+C 0x80D1 los hoyos que se vacian
+C 0x80D4 las bolas
+C 0x80D7 lo que falte hasta la vuelta siguiente
+C 0x80DA los hoyos que se encienden
+C 0x80DD a la pantalla
+C 0x80E0 las flechas
+C 0x80E7 una roja ha tocado a una de color
+C 0x80EA esta resuelto?
+L 0x80EE mira_bola  Todas las de color tienen que estar en un hoyo del suyo
+C 0x80F8 plateadas y rojas no cuentan
+C 0x80FC su color
+C 0x8103 no esta en un hoyo
+C 0x8108 el color del hoyo
+L 0x810D mira_siguiente  La bola siguiente
+L 0x8114 sigue_jugando  Falta alguna: ESC abre CONFIG, y si no, otra vuelta
+C 0x811D callado
+C 0x8122 flechas y luces, como al principio
+L 0x8128 resuelto  Escenario resuelto
+C 0x812A la musica se apaga
+C 0x812D se para el reloj y se lee
+C 0x8130 las bolas frenan
+C 0x8133 y se hace de noche
+C 0x8136 el escenario 31: el de la enhorabuena
+C 0x813B RAN RAN RAN, mientras se dibuja
+C 0x814C el tiempo
+C 0x8160 WINNER BGM
+L 0x8168 resuelto_bucle  Las tres bolas dan vueltas hasta que se pulsa espacio
+C 0x8174 espacio o disparo
+L 0x817A resuelto_sigue  Al escenario siguiente; tras el 30, otra vez el 0: no hay final
+C 0x8184 el 31 no se juega
+L 0x8190 perdido  Una bola roja ha tocado a una de color
+C 0x8195 todas las de color se vuelven rojas
+C 0x8198 y frenan
+C 0x819B el cartel
+C 0x819E GAME OVER BGM
+L 0x81A3 perdido_espera  Espacio: el mismo escenario otra vez. No hay vidas
+D 0x81AD 0x81CC ORDEN  31 numeros de escenario en el orden en que se juegan: del 0 al 30, sin barajar
+F 0x81AD 16
+L 0x81CC ritmo  Espera hasta que hayan pasado 11 - 2 x velocidad cuadros desde la vuelta anterior: 9, 7 o 5
+C 0x81CF el contador de entonces
+C 0x81D3 velocidad 1 a 3
+C 0x81D6 9, 7 o 5
+L 0x81DA ritmo_espera  Cuantos van
+L 0x81EC reloj_a_cero  Pone a 00:00:00 la hora del MSX2, que se pierde. Es el cronometro de la partida
+C 0x81EC registro 13, el modo
+C 0x81EE 0: el reloj, parado
+C 0x81F0 WRTCLK
+C 0x81F7 los registros 0 a 5: segundos, minutos y horas
+C 0x8209 modo 1: el otro bloque
+C 0x8214 registro 10 del bloque 1
+C 0x8216 24 horas
+C 0x821F modo
+C 0x8221 bit 3: en marcha
+L 0x822B lee_reloj  Para el reloj y apunta HH MM SS
+C 0x822D parado
+C 0x8236 seis cifras, de las decenas de hora a las unidades de segundo
+C 0x823F REDCLK
+C 0x8247 cuatro bits
+L 0x824F nadie_escenario  Pasa al fondo y al escenario siguientes, contando hasta 13. De cuando se hacia el juego: ningun salto llega aqui
+C 0x8253 cinco fondos
+C 0x825F trece escenarios
+B 0x826A ===== LA LISTA DE MELODIAS (izquierda en el titulo) =====
+L 0x826A lista_melodias  Las doce melodias con su nombre, en SCREEN 5
+C 0x826F SCREEN 5
+C 0x8275 borde negro
+C 0x827C letras de color 2
+L 0x8284 lista_otra_vez  Desde la primera. No tiene salida: solo se deja apagando
+L 0x8289 lista_una  Escribe el titulo y la toca
+C 0x828B direccion y texto
+C 0x8294 pausa
+C 0x829C se enciende
+L 0x829F lista_espera  Hasta que se pulsa RETURN
+C 0x82AA RETURN
+C 0x82AE la melodia se apaga
+C 0x82B3 y la pantalla tambien
+C 0x82B8 19 bytes por titulo
+C 0x82BE doce
+D 0x82C4 0x83AD TITULOS  Doce titulos de 19 bytes: VRAM (0x2820, linea 80), 16 letras y un 0; y el principio de otro que no se ensenia
+F 0x82C4 19
+B 0x83AD ===== PALETAS =====
+L 0x83AD amanece  Desde negro hasta la paleta del escenario
+C 0x83BA PALETA_0
+C 0x83BD PALETA_2
+L 0x83C3 anochece  De la paleta del escenario a negro, y borra
+L 0x83D6 amanece_lista  Lo mismo con la paleta de la lista
+L 0x83E3 anochece_lista  Y para apagarla
+L 0x83ED sube_paleta  Siete pasos; en cada uno, los componentes que ya tocan suben uno
+C 0x83EE 32 bytes: la paleta en curso, a cero
+C 0x83FC siete pasos
+L 0x83FE sube_paso  B, de 7 a 1: suben los componentes que valgan B o mas
+C 0x83FF el paso, en el nible alto
+L 0x840A sube_color  Un color: azul, rojo y verde
+C 0x840B el azul
+C 0x8414 el rojo
+C 0x8428 el verde
+C 0x8432 E = verde
+C 0x8437 SETPLT
+C 0x8441 unas 0x300 vueltas de pausa por color
+C 0x844E 16 colores
+L 0x8458 baja_paleta  Siete pasos hacia el negro; cada componente baja uno hasta el 0
+C 0x845C copia de trabajo
+C 0x8465 siete pasos
+L 0x8467 baja_paso  Un paso
+L 0x846A baja_color  Azul, rojo y verde, uno menos si no son 0
+C 0x848E SETPLT
+C 0x8497 pausa
+C 0x84A3 16 colores
+D 0x84AC 0x84CC PALETA_0  Rojo y azul en un byte, verde en el siguiente, 16 colores: escenarios 0 a 10 y 20 a 30
+F 0x84AC 2
+D 0x84CC 0x84EC PALETA_1  Igual que la 0 menos el color 2 (1, 1, 1 en vez de 0, 0, 3): nadie la carga
+F 0x84CC 2
+D 0x84EC 0x850C PALETA_2  Igual que la 0 menos el color 2 (1, 0, 1): escenarios 11 a 19 y el de la enhorabuena
+F 0x84EC 2
+D 0x850C 0x852C PALETA_3  La de la lista de melodias: negro, negro y 14 blancos
+F 0x850C 2
+B 0x852C ===== LAS BOLAS Y LAS AGUJAS, AL EMPEZAR =====
+L 0x852C pon_bolas  De los 8 bytes de BOLAS a la ficha de 15 en 0xCA53
+C 0x8532 palabras
+L 0x853F pon_bola  Una bola
+C 0x8540 0xFF: no hay mas
+C 0x8544 el tipo
+C 0x8547 el estado
+C 0x854B velocidad 0: todavia no sale
+C 0x854E el rumbo
+C 0x8552 lo que mide la primera casilla, para luego
+C 0x8554 paso 4: el centro de la casilla
+C 0x8559 la altura, para luego
+C 0x8562 X, en casillas
+C 0x8567 Y
+C 0x856C el punto: X por 8...
+C 0x8570 ...mas 4
+C 0x857C ocho pasos por casilla
+C 0x8586 la velocidad de salida, para cuando se suelte
+L 0x8590 busca_agujas  Recorre la rejilla y hace dos listas: las azules (0x20 a 0x2F y 0x91) y las rojas (0x30 a 0x4F y 0x90)
+C 0x859A 28 filas
+L 0x859E busca_azules  Las azules
+C 0x859F menos de 0x20: no
+C 0x85A5 0x91: una aguja de cruce
+C 0x85AA de 0x30 en adelante: no
+C 0x85B1 donde esta en la rejilla
+L 0x85C4 apunta_azul  X, Y y las figuras de sus dos posturas
+C 0x85CB las azules son las cuatro de despues
+C 0x85D9 32 columnas
+C 0x85DF 28 filas
+C 0x85E4 X = 0 cierra la lista
+L 0x85F9 busca_rojas  Las rojas
+C 0x85FA menos de 0x30: no
+C 0x8600 0x90: la otra aguja de cruce
+C 0x8604 de 0x50 en adelante: no
+L 0x861E apunta_roja  X, Y y sus dos figuras
+L 0x8642 azul_cruce  La 0x91
+L 0x8653 roja_cruce  La 0x90
+D 0x8663 0x8687 FIG_AGUJAS  Parejas de figuras (0 `-`, 1 `/`, 2 `|`, 3 `\`), sin cambiar y cambiada, de las casillas 0x20 a 0x2F (y 0x30 a 0x3F); y las de 0x91 y 0x90
+F 0x8663 16,16,2,2
+L 0x8687 prepara_hoja  Debajo de la pantalla (linea 212) deja las figuras que se mueven, y copia la pagina entera a la 1
+C 0x8693 la hoja otra vez, en la pagina 1
+C 0x86A8 linea 212
+L 0x86AA hoja_fila  21 figuras por fila
+L 0x86AB hoja_figura  Una figura
+C 0x86B2 0xFF: no hay mas
+C 0x86B9 el nible alto por 2
+C 0x86BD por 6: la linea, a medias
+C 0x86BE mas 256 lineas
+C 0x86C4 el nible bajo
+C 0x86CB por 12: el byte
+C 0x86D0 24 x 12 puntos
+C 0x86D8 21 figuras
+C 0x86DD 12 lineas mas abajo
+C 0x86E5 las cuatro vias rectas de la segunda capa
+C 0x86E8 12 lineas
+C 0x86F8 y las de la tercera
+C 0x870B y toda la pagina 0, a la 1: el original limpio
+D 0x871A 0x8749 FIGURAS  Las 46 figuras de debajo de la pantalla: ocho posturas de aguja, ocho flechas apagadas y ocho encendidas, el tope apagado y los dos hoyos encendidos, el tope encendido y los dos hoyos apagados, las cuatro bolas y tres veces las cuatro vias rectas
+F 0x871A 8,8,8,3,3,4,12,1
+L 0x8749 repinta_agujas  Al volver a empezar: si alguna familia quedo cambiada, la cambia otra vez
+L 0x875A agujas_salida  Las agujas en su postura de salida y ningun hoyo que cambiar
+B 0x8770 ===== LAS TECLAS =====
+L 0x8770 teclas  RETURN suelta todas; si no, por este orden: abajo, arriba, derecha, izquierda
+C 0x8779 la lista de hoyos que cambian, vacia
+C 0x877C RETURN
+C 0x8783 abajo: las que estan en un hoyo azul
+C 0x8787 arriba: las que estan en un hoyo naranja
+C 0x878C derecha: agujas rojas
+C 0x8790 izquierda: agujas azules
+L 0x8796 suelta_todas  Al empezar: todas las bolas, esten en un hoyo o no
+C 0x879D 0xFF: no hay mas
+C 0x87A3 no se usa
+C 0x87A5 recien soltada
+C 0x87B0 desde el centro
+C 0x87B5 su velocidad de salida
+C 0x87BE las de color encienden y apagan su hoyo
+L 0x87CC tecla_return  Las de los dos colores
+C 0x87D2 no se corta el parpadeo de ninguno
+L 0x87D8 tecla_rojas  Cambia las agujas rojas: el dibujo y la rejilla
+L 0x87E7 tecla_abajo  Suelta las que estan en un hoyo azul
+C 0x87E7 los azules dejan de parpadear
+C 0x87F9 estado 3: en un hoyo azul
+C 0x8802 sin acabar de salir
+C 0x8806 recien soltada
+C 0x880B ocho pasos
+C 0x8810 desde el centro
+L 0x881F tecla_azules  Cambia las agujas azules
+L 0x882E tecla_arriba  Suelta las que estan en un hoyo naranja
+C 0x882E los naranjas dejan de parpadear
+C 0x8840 estado 2: en un hoyo naranja
+C 0x8849 sin acabar de salir
+C 0x884D recien soltada
+C 0x8852 ocho pasos
+C 0x8857 desde el centro
+L 0x8866 vacia_hoyo  Apunta que se apague el hoyo que deja detras
+C 0x886F segun el rumbo, el hoyo esta en la casilla de detras
+C 0x8884 X e Y del hoyo
+C 0x8888 Y por 32
+C 0x8896 la casilla del hoyo
+C 0x8897 par o impar
+C 0x8899 0 naranja, 1 azul
+C 0x88A2 X por 8
+C 0x88A8 Y por 8
+C 0x88AD la lista se cierra con 0xFF
+L 0x88B4 cambia_rojas  Suma o quita 0x20 a las casillas de las agujas rojas
+C 0x88BA 0xE0: menos 0x20
+L 0x88C6 cambia_roja  Una
+C 0x88CC direccion 0: no hay mas
+L 0x88D6 cambia_azules  Lo mismo con las azules
+C 0x88DC 0xE0: menos 0x20
+L 0x88E8 cambia_azul  Una
+C 0x88EE direccion 0: no hay mas
+B 0x88F8 ===== EL COLOR DE LAS CAPAS =====
+L 0x88F8 tinta_capa_2  Tine de azul la hoja, por trozos: solo las vias, no los hoyos ni las bolas
+L 0x8941 tinta_2_filas  BC bytes en cada una de 12 lineas
+L 0x8951 tinta_2  BC bytes de la VRAM desde HL, cambiando los colores de la via amarilla por azules
+C 0x8960 los dos nibles de fondo
+C 0x8964 el 8 pasa a 5
+C 0x8968 el 10 pasa a 2
+C 0x896C el 11 pasa a 13
+C 0x8970 el 13 pasa a 7
+C 0x8974 y el 12 a 5
+C 0x8992 y lo mismo con el de la derecha
+C 0x89BC los dos juntos
+L 0x89CC tinta_capa_3  Tine de rojo la hoja, para la tercera capa
+L 0x8A0C tinta_3_filas  BC bytes en cada una de 12 lineas
+L 0x8A1C tinta_3  BC bytes de la VRAM desde HL, de amarillo a rojo
+C 0x8A2B los dos nibles de fondo
+C 0x8A2F el 8 pasa a 10
+C 0x8A33 el 11 pasa a 12
+C 0x8A37 el 14 pasa a 6
+C 0x8A3B y el 12 a 10
+C 0x8A53 y lo mismo con el de la derecha
+B 0x8A81 ===== FRENAR Y PERDER =====
+L 0x8A81 frena  Al resolver o perder: el tope de velocidad baja de 7 a 2, cada vez durante mas vueltas
+C 0x8A8F la velocidad que lleva
+L 0x8A9E frena_topes  Siete, seis... dos
+C 0x8AA9 1, 2, 3... 6 vueltas con cada tope
+C 0x8ABF el 1 ya no
+L 0x8AC5 frena_tope  Baja a B las que vayan mas deprisa
+C 0x8ACB 0xFF: no hay mas
+C 0x8ACE ya va mas despacio
+L 0x8AD6 frena_pon  Y lo pasa a las fichas
+L 0x8AEF todas_rojas  Las bolas de color pasan a tipo 3
+C 0x8AFC solo las de color
+D 0x8B0C 0x8B4C BOLAS  32 punteros a las bolas de cada escenario
+F 0x8B0C w8
+D 0x8B4C 0x8B8C FICHAS  32 punteros a la ficha de cada tablero
+F 0x8B4C w8
+D 0x8B8C 0x8FAC TABLEROS  32 fichas de 33 bytes: marcas (bit 0, paleta; bit 1, fondo), cinco filas de seis recuadros y el sitio del rotulo en casillas (X, Y)
+F 0x8B8C 1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2,1,6,6,6,6,6,2
+D 0x8FAC 0x8FDD BOLAS_00  Escenario 0: 6 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x8FAC 8
+D 0x8FDD 0x9016 BOLAS_01  Escenario 1: 7 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x8FDD 8
+D 0x9016 0x905F BOLAS_02  Escenario 2: 9 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9016 8
+D 0x905F 0x9088 BOLAS_03  Escenario 3: 5 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x905F 8
+D 0x9088 0x90D9 BOLAS_04  Escenario 4: 10 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9088 8
+D 0x90D9 0x910A BOLAS_05  Escenario 5: 6 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x90D9 8
+D 0x910A 0x915B BOLAS_06  Escenario 6: 10 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x910A 8
+D 0x915B 0x9194 BOLAS_07  Escenario 7: 7 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x915B 8
+D 0x9194 0x91C5 BOLAS_08  Escenario 8: 6 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9194 8
+D 0x91C5 0x91DE BOLAS_09  Escenario 9: 3 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x91C5 8
+D 0x91DE 0x920F BOLAS_10  Escenario 10: 6 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x91DE 8
+D 0x920F 0x9258 BOLAS_11  Escenario 11: 9 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x920F 8
+D 0x9258 0x92A9 BOLAS_12  Escenario 12: 10 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9258 8
+D 0x92A9 0x92FA BOLAS_13  Escenario 13: 10 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x92A9 8
+D 0x92FA 0x9333 BOLAS_14  Escenario 14: 7 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x92FA 8
+D 0x9333 0x9384 BOLAS_15  Escenario 15: 10 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9333 8
+D 0x9384 0x93D5 BOLAS_16  Escenario 16: 10 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9384 8
+D 0x93D5 0x940E BOLAS_17  Escenario 17: 7 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x93D5 8
+D 0x940E 0x9457 BOLAS_18  Escenario 18: 9 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x940E 8
+D 0x9457 0x94A8 BOLAS_19  Escenario 19: 10 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9457 8
+D 0x94A8 0x94C1 BOLAS_20  Escenario 20: 3 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x94A8 8
+D 0x94C1 0x9502 BOLAS_21  Escenario 21: 8 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x94C1 8
+D 0x9502 0x9523 BOLAS_22  Escenario 22: 4 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9502 8
+D 0x9523 0x9554 BOLAS_23  Escenario 23: 6 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9523 8
+D 0x9554 0x95A5 BOLAS_24  Escenario 24: 10 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9554 8
+D 0x95A5 0x95E6 BOLAS_25  Escenario 25: 8 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x95A5 8
+D 0x95E6 0x9617 BOLAS_26  Escenario 26: 6 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x95E6 8
+D 0x9617 0x9638 BOLAS_27  Escenario 27: 4 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9617 8
+D 0x9638 0x9671 BOLAS_28  Escenario 28: 7 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9638 8
+D 0x9671 0x96A2 BOLAS_29  Escenario 29: 6 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x9671 8
+D 0x96A2 0x96C3 BOLAS_30  Escenario 30: 4 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x96A2 8
+D 0x96C3 0x96DC BOLAS_31  Escenario 31: 3 bolas de 8 bytes (tipo, estado, rumbo, medida de la primera casilla, altura, X, Y, velocidad) y 0xFF
+F 0x96C3 8
+B 0x96DC ===== EL MOVIMIENTO =====
+L 0x96DC vacia_luces  Todas las listas de flechas y hoyos, vacias
+L 0x9708 hoyos_llegada  Apunta el hoyo de cada bola de color, como si acabara de llegar
+C 0x971B solo las de color
+C 0x9722 el rumbo, para devolverlo
+C 0x9723 mirando al hoyo
+L 0x9731 hoyos_siguiente  La siguiente
+L 0x9738 mueve_bolas  Una vuelta: las flechas encendidas pasan a la lista de la vuelta anterior y se mueven todas las bolas
+C 0x9748 45 bytes: 14 flechas y el 0xFF
+L 0x975C mueve_lista  Bola a bola, en el orden de la lista
+L 0x976E mueve_bola  Tantos pasos como su velocidad
+C 0x9778 en un hoyo: quieta
+C 0x977E ha llegado al borde de la casilla
+L 0x9784 mueve_paso  Un paso
+C 0x9784 un punto
+C 0x978A ya no esta recien soltada: puede volver a caer en el hoyo
+C 0x9792 choca con alguna?
+C 0x9795 y lo que haga la casilla
+C 0x979B ha caido en un hoyo
+C 0x97A1 el borde
+C 0x97AA un paso menos
+L 0x97B3 mueve_casilla  Pasa a la casilla siguiente y mira que hay en el borde
+L 0x97BA casilla  Lo que la casilla le hace a la bola en el paso en que esta
+C 0x97C2 Y por 32
+C 0x97D5 1 a 4: via recta
+C 0x97D8 5 a 0x0F: curva
+C 0x97DD 0x10 a 0x1F: topes, hoyos y curvas que doblan en otro paso
+C 0x97E1 0x20 a 0x5F: agujas
+C 0x97E8 las curvas y las agujas, solo en el centro
+C 0x97EB 0xB2 en adelante: un cruce, se pasa de largo
+C 0x97F1 palabras
+L 0x97FD casilla_regla  Fichas de tres bytes: paso, rumbo que trae u orden, rumbo nuevo
+C 0x9801 este paso?
+C 0x9809 nible alto: es una orden
+C 0x980E viene por ahi?
+C 0x9814 el rumbo nuevo
+L 0x981F casilla_orden  Las cinco ordenes
+C 0x981F 1: tope
+C 0x9823 2: hoyo
+C 0x9827 3: flecha
+C 0x982C 4: cuesta, en el centro
+C 0x9831 5: cuesta que es a la vez aguja o curva
+L 0x9836 orden_tope  Media vuelta, y se enciende
+C 0x9843 lo que le quedaba de casilla es lo que lleva andado
+C 0x9849 luz 8: la del tope
+L 0x9855 orden_hoyo  La bola se queda en el hoyo y se enciende su luz
+C 0x985E el hoyo esta en la casilla a la que iba
+C 0x9886 par o impar
+C 0x9888 0 naranja, 1 azul
+C 0x988A bit 1: en un hoyo
+C 0x98A1 la lista se cierra con 0xFF
+C 0x98A9 y al soltarla saldra por donde vino
+L 0x98B4 orden_flecha  A favor, un paso mas por vuelta (hasta 16); en contra, uno menos, y si se queda en 0, media vuelta
+C 0x98B7 va hacia donde dice la flecha?
+C 0x98BF en contra
+C 0x98C2 se ha parado: vuelve por donde venia
+C 0x98CF desde el mismo punto
+C 0x98D5 con velocidad 1
+C 0x98DC a favor
+C 0x98DD como mucho, 16
+L 0x98E3 flecha_luz  Las flechas de los lados, que se encienden
+C 0x98E7 hacia donde apunta
+C 0x98F5 izquierda: luces 0 y 1
+C 0x98F8 derecha: luces 2 y 3
+C 0x9900 la de encima
+C 0x9906 y la de debajo
+L 0x990D flecha_arriba  Arriba: luces 4 y 5
+C 0x9919 la de la izquierda
+C 0x991F y la de la derecha
+L 0x9926 apunta_luz  Luz A en la casilla B, C
+C 0x992C X por 8
+C 0x9932 Y por 8
+C 0x9937 la lista se cierra con 0xFF
+L 0x993E orden_cuesta  Hacia abajo baja una altura y corre mas; hacia arriba sube una altura y corre menos
+C 0x9941 baja?
+C 0x9946 una altura menos
+C 0x994D como mucho, 16
+C 0x9957 sube: una altura mas
+C 0x995D y mas despacio
+C 0x9960 no llega arriba: vuelve
+C 0x996A y no ha subido
+L 0x9977 orden_cuesta_2  La cuesta de una curva o un cambio: solo si viene por ahi
+C 0x997F 0x50 sube, 0x51 baja
+C 0x9983 una altura mas
+C 0x9989 mas despacio
+C 0x998C no llega arriba: vuelve
+C 0x99AC baja: mas deprisa
+C 0x99B0 como mucho, 16
+C 0x99B9 una altura menos
+D 0x99BD 0x9B21 REGLAS  178 punteros: lo que hace cada casilla de 0 a 0xB1. Las de 0x9C a 0xAF estan a cero: ningun escenario las lleva
+F 0x99BD w8
+D 0x9B21 0x9E4D REGLAS_FICHAS  Fichas de tres bytes hasta un 0xFF: paso, rumbo que trae y rumbo nuevo; o paso, orden (0x10 tope, 0x20 hoyo, 0x30 flecha, 0x40 cuesta, 0x50 y 0x51 cuesta en curva) y rumbo
+F 0x9B21 16
+L 0x9E4D avanza  Un punto en su rumbo. 16 rumbos: los pares son rectas y diagonales; los impares alternan un punto recto y uno en diagonal
+C 0x9E53 el paso, par o impar
+C 0x9E59 cual de los 16
+L 0x9E9A av_0  Arriba
+L 0x9E9D av_1  Arriba, y a la derecha los pares
+L 0x9EA8 av_2  Arriba y a la derecha
+L 0x9EAD av_3  A la derecha, y arriba los impares
+L 0x9EB8 av_4  A la derecha
+L 0x9EBC av_5  A la derecha, y abajo los impares
+L 0x9EC7 av_6  Abajo y a la derecha
+L 0x9ECC av_7  Abajo, y a la derecha los impares
+L 0x9ED7 av_8  Abajo
+L 0x9EDB av_9  Abajo, y a la izquierda los impares
+L 0x9EE6 av_10  Abajo y a la izquierda
+L 0x9EEB av_11  A la izquierda, y abajo los pares
+L 0x9EF6 av_12  A la izquierda
+L 0x9EFA av_13  A la izquierda, y arriba los pares
+L 0x9F05 av_14  Arriba y a la izquierda
+L 0x9F0A av_15  Arriba, y a la izquierda los pares
+L 0x9F15 av_fin  Guarda el punto; un paso mas
+L 0x9F23 nadie_choca  Un salto suelto. Ningun salto llega aqui
+L 0x9F26 nadie_paso  El final de `mueve_paso`, repetido. Ningun salto llega aqui
+L 0x9F32 pasa_casilla  A la casilla vecina, segun el rumbo
+D 0x9F49 0x9F69 PASA  Adonde va cada uno de los 16 rumbos
+F 0x9F49 w8
+L 0x9F69 pasa_arriba  Rumbos 15, 0 y 1
+L 0x9F6C pasa_ne  Rumbo 2
+L 0x9F70 pasa_derecha  Rumbos 3, 4 y 5
+L 0x9F73 pasa_se  Rumbo 6
+L 0x9F77 pasa_abajo  Rumbos 7, 8 y 9
+L 0x9F7A pasa_so  Rumbo 10
+L 0x9F7E pasa_izquierda  Rumbos 11, 12 y 13
+L 0x9F81 pasa_no  Rumbo 14
+L 0x9F83 pasa_fin  Guarda la casilla y mira cuantos pasos mide
+C 0x9F8A paso 0
+C 0x9F95 Y por 32
+C 0x9FA4 menos de 0x1C: ocho
+C 0x9FA8 0x1C a 0x1F: cuatro, media casilla
+C 0x9FAC hasta 0x77: ocho
+C 0x9FB0 0x78 a 0x7F: segun por donde entre
+C 0x9FB4 0x80: la medida que hubiera
+L 0x9FB9 nadie_ret  Un `ret` que el `jr` de antes se salta
+L 0x9FBA mide_8  Ocho pasos
+L 0x9FC0 mide_corta  Las vias 0x78 a 0x7F: cuatro pasos por un lado y ocho por el otro
+L 0x9FD0 mide_4  Cuatro pasos
+D 0x9FD6 0x9FDE RUMBO_CORTO  El rumbo con el que cada una de las casillas 0x78 a 0x7F mide cuatro
+F 0x9FD6 8
+B 0x9FDE ===== LOS CHOQUES =====
+L 0x9FDE choques  Mira la bola IX contra todas; choca con una como mucho por paso
+C 0x9FF5 IY, la otra
+C 0x9FFC han chocado: no se miran mas
+L 0xA00A choques_aparta  Un paso mas, para despegarse
+L 0xA012 choca  Choca si estan a la misma altura y a menos de ocho puntos en X y en Y
+C 0xA015 casillas 0x86 a 0x9B: las de cuestas y cambios
+C 0xA019 menos las dos agujas de cruce
+C 0xA038 las dos en una de esas: no se mira la altura
+L 0xA03A choca_altura  La misma altura
+L 0xA041 choca_cerca  La distancia en X y en Y
+C 0xA05B en el mismo punto exacto: no choca. Asi se salta a si misma
+C 0xA05D compara cual es mayor y no hace nada con ello
+C 0xA062 ocho puntos
+C 0xA06C los rumbos
+C 0xA071 de frente o de lado?
+L 0xA077 choca_vuelta  IX da media vuelta y las dos se cambian la velocidad
+C 0xA07F parada en un hoyo: no se mueve
+C 0xA099 la otra esta en un hoyo: tampoco cambia la velocidad
+C 0xA0A9 el mismo sonido que los hoyos
+C 0xA0B4 una roja...
+L 0xA0BB choca_roja  ...contra roja o plateada, nada; contra una de color, se ha perdido
+L 0xA0C6 choca_roja_2  La roja es la otra
+L 0xA0D1 choca_frente  Vienen de frente: la otra tambien da media vuelta, si no esta en un hoyo
+C 0xA0F3 y lo que le haga la casilla, con el rumbo nuevo
+B 0xA0FD ===== DIBUJAR LAS BOLAS =====
+L 0xA0FD dibuja_bolas_1  La primera vez: pintarlas, sin fondo que recuperar
+L 0xA104 dibuja_bolas  Cada vuelta: recupera el fondo de donde estaban y las pinta donde estan
+L 0xA10B lista_dibujos  La lista de lo que hay que pintar: cada bola y, si va por debajo de otra via, la via encima
+C 0xA11F la figura es de 12 x 12 y su centro esta 4 puntos adentro
+C 0xA12F es un cruce?
+C 0xA134 la figura de la via de arriba
+C 0xA142 la bola va cruzada con esa via: va por debajo
+L 0xA149 dibuja_cruce  La via de arriba, encima de la bola
+C 0xA14C las figuras 4 a 7
+C 0xA150 de que capa
+C 0xA159 de la tercera: 8 mas
+C 0xA15F de la segunda: 4 mas
+D 0xA17C 0xA184 CRUCES  Los dos rumbos que pasan por debajo de cada via recta: `\`, `|`, `/` y `-`
+F 0xA17C 2
+L 0xA184 dibujos_vacios  La lista, desde el principio
+L 0xA18D apunta_dibujo  Figura D en X, Y = C, B... en puntos
+C 0xA197 la lista se cierra con 0xFF
+L 0xA19F pinta_primera  Pinta la lista y apunta donde ha quedado cada bola
+L 0xA1B2 quita_bolas  Devuelve el fondo de toda la lista
+L 0xA1C7 pinta_primera_1  Una figura
+C 0xA1D8 de 4 en adelante son vias: no hace falta recordarlas
+C 0xA1EF X y linea en la fila de debajo de la pantalla
+L 0xA1F9 nadie_compara  Mira si una figura es una bola. Ningun salto llega aqui
+L 0xA1FF devuelve_fondo  24 x 12 puntos de la pagina 1 a la 0, en el mismo sitio
+D 0xA20F 0xA22F FIG_BOLAS  Donde esta cada figura (byte, linea): las cuatro bolas y las vias rectas de las tres capas, para los cruces
+F 0xA20F 8
+L 0xA22F pinta_lista  Lo mismo, recuperando antes lo que tapaba
+L 0xA242 pinta_figura  Prepara las dos ordenes del VDP antes de mandar ninguna: el hueco entre borrar y pintar es minimo
+C 0xA248 una via: no tapaba nada
+C 0xA297 si no se ha movido, no hace falta borrar
+C 0xA29A compara la X de antes y la de ahora
+C 0xA29E y la Y
+L 0xA2AF prepara_recupera  La orden HMMM de 24 x 12 en 0xC01E
+C 0xA2B9 dos puntos por byte
+C 0xA2D9 24
+C 0xA2E2 12
+C 0xA2F2 0xD0: HMMM
+L 0xA2FA prepara_pinta  La orden LMMM transparente de 24 x 12 en 0xC00E
+C 0xA304 dos puntos por byte
+C 0xA324 24
+C 0xA32D 12
+C 0xA33D 0x98: LMMM con TIMP
+B 0xA345 ===== LAS LUCES =====
+L 0xA345 luces_flechas  Las flechas y los topes por los que pasa una bola: se encienden cuatro vueltas y se apagan
+C 0xA345 apaga
+C 0xA35D y todas las listas, un puesto mas viejas
+C 0xA363 45 bytes
+C 0xA389 las nuevas, con su sonido
+C 0xA390 y las que siguen encendidas: el sonido otra vez
+L 0xA3A9 luces_quita  Al abrir CONFIG: las deja apagadas
+L 0xA3D0 enciende_nuevas  Las de esta vuelta
+L 0xA3D4 enciende_flechas  Una lista: el toque y la luz de cada una
+C 0xA3E6 byte de la hoja
+C 0xA3E8 linea
+C 0xA3FD en la pagina que se ve
+C 0xA403 y en la limpia
+D 0xA40A 0xA41C FIG_FLECHA_LUZ  Las figuras encendidas: ocho flechas y el tope
+F 0xA40A 2
+L 0xA41C apaga_viejas  Las de la vuelta anterior
+L 0xA420 apaga_flechas  Una lista, con las figuras apagadas
+C 0xA446 en la pagina que se ve
+C 0xA44C y en la limpia
+D 0xA453 0xA465 FIG_FLECHA  Las figuras apagadas: ocho flechas y el tope
+F 0xA453 2
+L 0xA465 hoyos_apaga  Los que se vacian en esta vuelta
+C 0xA46F y que dejen de parpadear
+L 0xA476 apaga_hoyos  Una lista, con las figuras apagadas
+C 0xA487 color 2: tachado
+C 0xA4A1 en la pagina que se ve
+C 0xA4A7 y en la limpia
+L 0xA4AE apaga_hoyos_salta  Este no
+D 0xA4B6 0xA4BB FIG_HOYO  Los hoyos apagados: naranja, azul y 0xFF
+F 0xA4B6 2
+L 0xA4BB corta_parpadeo  Tacha los de un color en las doce listas del parpadeo; con color 2 las vacia todas
+C 0xA4BE ninguno en particular
+L 0xA4C8 corta_lista  Lista a lista
+C 0xA4D2 0xFF: no hay mas listas
+L 0xA4D7 corta_hoyo  Un hoyo
+C 0xA4E2 2: ya no se pinta
+D 0xA4ED 0xA507 LISTAS_HOYOS  Las doce listas de 45 bytes, desde 0xCE10, y 0xFF
+F 0xA4ED w12,2
+L 0xA507 parpadeo_vacio  Vacia las doce listas
+L 0xA52E hoyos_enciende  El parpadeo del hoyo al que llega una bola: encendido en las vueltas 1, 3, 7, 9, 11 y 13, y asi se queda
+C 0xA52E apaga los que toca
+C 0xA54A y cada lista pasa a la siguiente
+C 0xA550 45 bytes
+C 0xA5CE los nuevos
+C 0xA5D1 y los que toca encender otra vez
+L 0xA5F5 enciende_nuevos  Los de esta vuelta
+L 0xA5F9 enciende_hoyos  Una lista: el sonido y la luz de cada uno
+C 0xA60D color 2: tachado
+C 0xA627 en la pagina que se ve
+C 0xA62D y en la limpia
+L 0xA634 enciende_hoyos_salta  Este no
+D 0xA63C 0xA641 FIG_HOYO_LUZ  Los hoyos encendidos: naranja, azul y 0xFF
+F 0xA63C 2
+D 0xA641 0xC000 SOBRA_B1  Relleno hasta el final del banco: tramos de bytes sueltos y de 0xFF que no lee nadie
+F 0xA641 32
+C 0x85C6 X
+C 0x85C9 Y
+C 0x85CD figura sin cambiar
+C 0x85D3 figura de la otra postura
+C 0x861F X
+C 0x8622 Y
+C 0x8625 figura sin cambiar
+C 0x8629 figura de la otra postura
+C 0x8944 la linea
+C 0x894B una linea mas abajo
+C 0x894E 12 lineas
+C 0x8A0F la linea
+C 0x8A16 una linea mas abajo
+C 0x8A19 12 lineas
+C 0x846E ya es 0
+C 0x8471 uno menos
+C 0x8477 ya es 0
+C 0x847A uno menos
+C 0x8484 ya es 0
+C 0x8486 uno menos
+C 0x9752 la lista de hoyos, vacia
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x8003 0xCA26 carga a oscuras
+C 0x8008 0xCA26 carga a oscuras
+C 0x800c 0xF37F la pila
+C 0x8029 0xC8DD primera de las cuatro imagenes del fondo
+C 0x802c 0xC86B escenario que se dibuja
+C 0x802f 0xCA27 numero de escenario (0 a 30)
+C 0x8039 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x803f 0xC054 teclas: fila 7
+C 0x8047 0xCA26 carga a oscuras
+C 0x8053 0xCA27 numero de escenario (0 a 30)
+C 0x8056 HL + A
+C 0x8058 sin pasar de pagina
+C 0x805c 0xC86B escenario que se dibuja
+C 0x8080 0xCA26 carga a oscuras
+C 0x8084 empieza: Bolas en su sitio y a esperar RETURN. Aqui se vuelve si CONFIG no ha c
+C 0x8094 vacia_luces: Todas las listas de flechas y hoyos, vacias
+C 0x809d hoyos_enciende: El parpadeo del hoyo al que llega una bola
+C 0x80a3 vacia_luces: Todas las listas de flechas y hoyos, vacias
+C 0x80ae quedan?
+C 0x80b1 0xC054 teclas: fila 7
+C 0x80b4 ESC
+C 0x80b9 0xC054 teclas: fila 7
+C 0x80bc RETURN
+C 0x80be espera_return: ESC abre CONFIG
+C 0x80e3 0xCCDE partida perdida
+C 0x80ee +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x80f3 resuelto: Escenario resuelto
+C 0x80f5 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x80fa mira_siguiente: La bola siguiente
+C 0x80ff +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x8105 sigue_jugando: Falta alguna
+C 0x810b sigue_jugando: Falta alguna
+C 0x810d la bola siguiente: 15 bytes
+C 0x8112 mira_bola: Todas las de color tienen que estar en un hoyo del suyo
+C 0x8114 0xC054 teclas: fila 7
+C 0x8117 ESC
+C 0x811b vuelta: Una vuelta del juego
+C 0x8138 0xC86B escenario que se dibuja
+C 0x8149 prepara_hoja: Debajo de la pantalla
+C 0x8151 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x8154 amanece: Desde negro hasta la paleta del escenario
+C 0x8157 pon_bolas: De los 8 bytes de BOLAS a la ficha de 15 en 0xCA53
+C 0x815a dibuja_bolas_1: La primera vez
+C 0x815d vacia_luces: Todas las listas de flechas y hoyos, vacias
+C 0x8165 suelta_todas: Al empezar
+C 0x8168 mueve_bolas: Una vuelta
+C 0x816b ritmo: Espera hasta que hayan pasado 11 - 2 x velocidad cuadros desde la vuel
+C 0x816e dibuja_bolas: Cada vuelta
+C 0x8171 0xC055 teclas: fila 8 y mandos
+C 0x8176 resuelto_sigue: Al escenario siguiente
+C 0x8178 resuelto_bucle: Las tres bolas dan vueltas hasta que se pulsa espacio
+C 0x817a frena: Al resolver o perder
+C 0x817d anochece: De la paleta del escenario a negro, y borra
+C 0x8180 0xCA27 numero de escenario (0 a 30)
+C 0x818a 0xCA27 numero de escenario (0 a 30)
+C 0x818d carga: Dibuja el escenario CA27 desde cero
+C 0x8192 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x81a3 0xC055 teclas: fila 8 y mandos
+C 0x81a6 espacio o disparo
+C 0x81a8 perdido_espera: Espacio
+C 0x81aa carga: Dibuja el escenario CA27 desde cero
+C 0x81cc 0xCA29 contador de cuadros en la vuelta anterior
+C 0x81d0 0xCA52 velocidad (1 a 3)
+C 0x81da 0xC053 contador de cuadros
+C 0x81e3 ritmo_espera: Cuantos van
+C 0x81e5 0xC053 contador de cuadros
+C 0x81e8 0xCA29 contador de cuadros en la vuelta anterior
+C 0x81f4 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x81ff EXTROM: la rutina de la SUBROM que lleva IX
+C 0x8211 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x821c EXTROM: la rutina de la SUBROM que lleva IX
+C 0x8227 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x8233 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x8243 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x824f 0xC8DD primera de las cuatro imagenes del fondo
+C 0x8258 0xC8DD primera de las cuatro imagenes del fondo
+C 0x825b 0xCA27 numero de escenario (0 a 30)
+C 0x8264 0xCA27 numero de escenario (0 a 30)
+C 0x8267 carga: Dibuja el escenario CA27 desde cero
+C 0x8277 vale 0x00
+C 0x8279 WRTVDP
+C 0x827e 0xC006 letras: color y marcas
+C 0x8281 anochece_lista: Y para apagarla
+C 0x8284 0x82C4 TITULOS
+C 0x8299 quedan?
+C 0x82a4 quedan?
+C 0x82a7 0xC054 teclas: fila 7
+C 0x82ac lista_espera: Hasta que se pulsa RETURN
+C 0x82b0 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x82c0 lista_una: Escribe el titulo y la toca
+C 0x82c2 lista_otra_vez: Desde la primera. No tiene salida
+C 0x83b3 0x84AC PALETA_0
+C 0x83b6 0xC8DE cual de las dos paletas
+C 0x83c0 sube_paleta: Siete pasos
+C 0x83c3 0x84AC PALETA_0
+C 0x83c6 0xC8DE cual de las dos paletas
+C 0x83cc 0x84EC PALETA_2
+C 0x83cf baja_paleta: Siete pasos hacia el negro
+C 0x83dc 0x850C PALETA_3
+C 0x83df sube_paleta: Siete pasos
+C 0x83e3 0x850C PALETA_3
+C 0x83e6 baja_paleta: Siete pasos hacia el negro
+C 0x83f0 0xCA31 paleta a medio fundir
+C 0x83f9 0xCA31 paleta a medio fundir
+C 0x8403 0xCA30 nible alto que toca
+C 0x8417 0xCA30 nible alto que toca
+C 0x8423 0xCA51 rojo y azul de este color
+C 0x8433 0xCA51 rojo y azul de este color
+C 0x843b EXTROM: la rutina de la SUBROM que lleva IX
+C 0x8446 quedan?
+C 0x8450 sube_color: Un color
+C 0x8455 sube_paso: B, de 7 a 1
+C 0x8459 0xCA31 paleta a medio fundir
+C 0x8462 0xCA31 paleta a medio fundir
+C 0x847e 0xCA51 rojo y azul de este color
+C 0x848a 0xCA51 rojo y azul de este color
+C 0x8492 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x849c quedan?
+C 0x84a5 baja_color: Azul, rojo y verde, uno menos si no son 0
+C 0x84a9 baja_paso: Un paso
+C 0x852c 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x852f 0xC86B escenario que se dibuja
+C 0x8533 0x8B0C tabla BOLAS
+C 0x8536 HL + A
+C 0x8538 sin pasar de pagina
+C 0x856d x2
+C 0x856e x4
+C 0x856f x8
+C 0x8575 x2
+C 0x8576 x4
+C 0x8577 x8
+C 0x858a pon_bola: Una bola
+C 0x8590 0xC126 rejilla de la partida: 32 x 28 casillas
+C 0x8593 0xCB34 agujas azules: X, Y y sus dos figuras
+C 0x8596 0xCB8C agujas azules: donde estan en la rejilla
+C 0x85a7 azul_cruce: La 0x91
+C 0x85b6 +0x00 donde esta la aguja
+C 0x85bc 0x8663 tabla FIG_AGUJAS
+C 0x85bf HL + A
+C 0x85c1 apunta_azul: X, Y y las figuras de sus dos posturas
+C 0x85db busca_azules: Las azules
+C 0x85e5 +0x00 donde esta la aguja
+C 0x85e8 +0x01 (alto)
+C 0x85eb 0xC126 rejilla de la partida: 32 x 28 casillas
+C 0x85ee 0xCBB8 agujas rojas: X, Y y sus dos figuras
+C 0x85f1 0xCC10 agujas rojas: donde estan en la rejilla
+C 0x8602 roja_cruce: La 0x90
+C 0x860b +0x00 donde esta la aguja
+C 0x8610 +0x00 donde esta la aguja
+C 0x8616 0x8663 tabla FIG_AGUJAS
+C 0x8619 HL + A
+C 0x861b apunta_roja: X, Y y sus dos figuras
+C 0x8631 busca_rojas: Las rojas
+C 0x863b +0x00 donde esta la aguja
+C 0x863e +0x01 (alto)
+C 0x8642 +0x00 donde esta la aguja
+C 0x8647 +0x00 donde esta la aguja
+C 0x8650 apunta_azul: X, Y y las figuras de sus dos posturas
+C 0x8653 +0x00 donde esta la aguja
+C 0x8658 +0x00 donde esta la aguja
+C 0x8661 apunta_roja: X, Y y sus dos figuras
+C 0x8687 pagina 1
+C 0x8689 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x868c SETPAG
+C 0x8690 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x8696 pagina 0
+C 0x8698 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x869b SETPAG
+C 0x869f EXTROM: la rutina de la SUBROM que lleva IX
+C 0x86ac +0x00 la figura
+C 0x86da hoja_figura: Una figura
+C 0x86e1 hoja_fila: 21 figuras por fila
+C 0x86ec 0x0030 bytes
+C 0x86ef tinta_2: BC bytes de la VRAM desde HL, cambiando los colores de la via amarilla
+C 0x86ff 0x0030 bytes
+C 0x8702 tinta_3: BC bytes de la VRAM desde HL, de amarillo a rojo
+C 0x8749 0xCC3C postura de las agujas rojas
+C 0x874f tecla_rojas: Cambia las agujas rojas
+C 0x8752 0xCC3D postura de las agujas azules
+C 0x8757 tecla_azules: Cambia las agujas azules
+C 0x875b 0xCC3C postura de las agujas rojas
+C 0x875e 0xCC3D postura de las agujas azules
+C 0x8761 0xCCBB hoyos que cambian en esta vuelta
+C 0x8764 0xFF: la lista esta vacia
+C 0x8767 0xCCD9 donde se apunta el siguiente hoyo
+C 0x876c 0xD02C color de los hoyos que se vacian (2: ninguno)
+C 0x8770 0xCCBB hoyos que cambian en esta vuelta
+C 0x8773 0xFF: la lista esta vacia
+C 0x8776 0xCCD9 donde se apunta el siguiente hoyo
+C 0x877e tecla_return: Las de los dos colores
+C 0x8780 0xC055 teclas: fila 8 y mandos
+C 0x8785 tecla_abajo: Suelta las que estan en un hoyo azul
+C 0x8789 tecla_arriba: Suelta las que estan en un hoyo naranja
+C 0x878e tecla_rojas: Cambia las agujas rojas
+C 0x8792 tecla_azules: Cambia las agujas azules
+C 0x8796 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x879a +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x87a0 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x87a7 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x87aa +0x0D medida de la primera casilla
+C 0x87ad +0x0B pasos que mide la casilla
+C 0x87b2 +0x04 paso dentro de la casilla
+C 0x87b8 +0x02 velocidad: pasos por vuelta
+C 0x87bb +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x87c2 vacia_hoyo: Apunta que se apague el hoyo que deja detras
+C 0x87c5 la bola siguiente: 15 bytes
+C 0x87cc tecla_abajo: Suelta las que estan en un hoyo azul
+C 0x87cf tecla_arriba: Suelta las que estan en un hoyo naranja
+C 0x87d4 0xD02C color de los hoyos que se vacian (2: ninguno)
+C 0x87d8 0xCC3C postura de las agujas rojas
+C 0x87dd 0xCC3C postura de las agujas rojas
+C 0x87e3 cambia_rojas: Suma o quita 0x20 a las casillas de las agujas rojas
+C 0x87e9 0xD02C color de los hoyos que se vacian (2: ninguno)
+C 0x87ec 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x87f0 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x87f6 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x87ff +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x8808 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x880d +0x0B pasos que mide la casilla
+C 0x8812 +0x04 paso dentro de la casilla
+C 0x8815 vacia_hoyo: Apunta que se apague el hoyo que deja detras
+C 0x8818 la bola siguiente: 15 bytes
+C 0x881f 0xCC3D postura de las agujas azules
+C 0x8824 0xCC3D postura de las agujas azules
+C 0x882a cambia_azules: Lo mismo con las azules
+C 0x8830 0xD02C color de los hoyos que se vacian (2: ninguno)
+C 0x8833 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x8837 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x883d +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x8846 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x884f +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x8854 +0x0B pasos que mide la casilla
+C 0x8859 +0x04 paso dentro de la casilla
+C 0x885c vacia_hoyo: Apunta que se apague el hoyo que deja detras
+C 0x885f la bola siguiente: 15 bytes
+C 0x8866 +0x07 casilla: X
+C 0x8869 +0x08 casilla: Y
+C 0x886c +0x03 rumbo (0 a 15)
+C 0x8889 x4
+C 0x888a x8
+C 0x888b x16
+C 0x888c x32
+C 0x888d HL + A
+C 0x888f sin pasar de pagina
+C 0x8892 0xC126 rejilla de la partida: 32 x 28 casillas
+C 0x889c 0xCCD9 donde se apunta el siguiente hoyo
+C 0x88a3 x4
+C 0x88a4 x8
+C 0x88a9 x4
+C 0x88aa x8
+C 0x88b0 0xCCD9 donde se apunta el siguiente hoyo
+C 0x88b4 0xCC3C postura de las agujas rojas
+C 0x88c0 0xCC48 lo que se suma a la casilla
+C 0x88c3 0xCC10 agujas rojas: donde estan en la rejilla
+C 0x88cd 0xCC48 lo que se suma a la casilla
+C 0x88d4 cambia_roja: Una
+C 0x88d6 0xCC3D postura de las agujas azules
+C 0x88e2 0xCC48 lo que se suma a la casilla
+C 0x88e5 0xCB8C agujas azules: donde estan en la rejilla
+C 0x88ef 0xCC48 lo que se suma a la casilla
+C 0x88f6 cambia_azul: Una
+C 0x88f8 desde 0x0000
+C 0x88fb 0x0C00 bytes
+C 0x88fe tinta_2: BC bytes de la VRAM desde HL, cambiando los colores de la via amarilla
+C 0x8901 desde 0x0C30
+C 0x8904 0x00D0 bytes por linea
+C 0x8907 tinta_2_filas: BC bytes en cada una de 12 lineas
+C 0x890a desde 0x1800
+C 0x890d 0x1800 bytes
+C 0x8910 tinta_2: BC bytes de la VRAM desde HL, cambiando los colores de la via amarilla
+C 0x8913 desde 0x3060
+C 0x8916 0x00A0 bytes por linea
+C 0x8919 tinta_2_filas: BC bytes en cada una de 12 lineas
+C 0x891c desde 0x3C00
+C 0x891f 0x0C00 bytes
+C 0x8922 tinta_2: BC bytes de la VRAM desde HL, cambiando los colores de la via amarilla
+C 0x8925 desde 0x486C
+C 0x8928 0x0018 bytes por linea
+C 0x892b tinta_2_filas: BC bytes en cada una de 12 lineas
+C 0x892e desde 0x5400
+C 0x8931 0x0060 bytes por linea
+C 0x8934 tinta_2_filas: BC bytes en cada una de 12 lineas
+C 0x8937 desde 0x6000
+C 0x893a 0x0C00 bytes
+C 0x893d tinta_2: BC bytes de la VRAM desde HL, cambiando los colores de la via amarilla
+C 0x8946 tinta_2: BC bytes de la VRAM desde HL, cambiando los colores de la via amarilla
+C 0x8952 0xCC49 nible alto cambiado
+C 0x8955 NSETRD
+C 0x895b 0xCC4A byte leido
+C 0x898a 0xCC49 nible alto cambiado
+C 0x898d 0xCC4A byte leido
+C 0x89b9 0xCC49 nible alto cambiado
+C 0x89be NSTWRT
+C 0x89c8 quedan?
+C 0x89c9 tinta_2: BC bytes de la VRAM desde HL, cambiando los colores de la via amarilla
+C 0x89cc desde 0x0000
+C 0x89cf 0x0C00 bytes
+C 0x89d2 tinta_3: BC bytes de la VRAM desde HL, de amarillo a rojo
+C 0x89d5 desde 0x0C30
+C 0x89d8 0x00D0 bytes por linea
+C 0x89db tinta_3_filas: BC bytes en cada una de 12 lineas
+C 0x89de desde 0x1800
+C 0x89e1 0x1800 bytes
+C 0x89e4 tinta_3: BC bytes de la VRAM desde HL, de amarillo a rojo
+C 0x89e7 desde 0x3C00
+C 0x89ea 0x0C00 bytes
+C 0x89ed tinta_3: BC bytes de la VRAM desde HL, de amarillo a rojo
+C 0x89f0 desde 0x486C
+C 0x89f3 0x0018 bytes por linea
+C 0x89f6 tinta_3_filas: BC bytes en cada una de 12 lineas
+C 0x89f9 desde 0x5400
+C 0x89fc 0x0060 bytes por linea
+C 0x89ff tinta_3_filas: BC bytes en cada una de 12 lineas
+C 0x8a02 desde 0x6000
+C 0x8a05 0x0C00 bytes
+C 0x8a08 tinta_3: BC bytes de la VRAM desde HL, de amarillo a rojo
+C 0x8a11 tinta_3: BC bytes de la VRAM desde HL, de amarillo a rojo
+C 0x8a1d 0xCC49 nible alto cambiado
+C 0x8a20 NSETRD
+C 0x8a26 0xCC4A byte leido
+C 0x8a49 0xCC49 nible alto cambiado
+C 0x8a4c 0xCC4A byte leido
+C 0x8a6e 0xCC49 nible alto cambiado
+C 0x8a73 NSTWRT
+C 0x8a7d quedan?
+C 0x8a7e tinta_3: BC bytes de la VRAM desde HL, de amarillo a rojo
+C 0x8a81 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x8a85 0xCC4B velocidad de cada bola al frenar
+C 0x8a88 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x8a8d frena_topes: Siete, seis... dos
+C 0x8a94 0xFF: la lista esta vacia
+C 0x8a97 la bola siguiente: 15 bytes
+C 0x8aa1 frena_tope: Baja a B las que vayan mas deprisa
+C 0x8aa4 frena_pon: Y lo pasa a las fichas
+C 0x8aae mueve_bolas: Una vuelta
+C 0x8ab1 ritmo: Espera hasta que hayan pasado 11 - 2 x velocidad cuadros desde la vuel
+C 0x8ab4 dibuja_bolas: Cada vuelta
+C 0x8ab7 luces_flechas: Las flechas y los topes por los que pasa una bola
+C 0x8ac6 0xCC4B velocidad de cada bola al frenar
+C 0x8ad6 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x8ada 0xCC4B velocidad de cada bola al frenar
+C 0x8add +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x8ae4 +0x02 velocidad: pasos por vuelta
+C 0x8ae8 la bola siguiente: 15 bytes
+C 0x8aef 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x8af3 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x8af9 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x8b02 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x8b05 la bola siguiente: 15 bytes
+C 0x96dd 0xCCDE partida perdida
+C 0x96e2 0xCC5F flechas que se encienden en esta vuelta
+C 0x96e5 0xCC8C flechas de la vuelta anterior
+C 0x96e8 0xCCBB hoyos que cambian en esta vuelta
+C 0x96eb 0xCD5C flechas de hace dos vueltas
+C 0x96ee 0xCD89 flechas de hace tres
+C 0x96f1 0xCDB6 flechas de hace cuatro
+C 0x96f4 parpadeo_vacio: Vacia las doce listas
+C 0x96f7 0xCCBB hoyos que cambian en esta vuelta
+C 0x96fa 0xFF: la lista esta vacia
+C 0x96fd 0xCCD9 donde se apunta el siguiente hoyo
+C 0x9700 0xCC5F flechas que se encienden en esta vuelta
+C 0x9703 0xCCB9 donde se apunta la siguiente flecha
+C 0x9708 0xCCBB hoyos que cambian en esta vuelta
+C 0x970b 0xFF: la lista esta vacia
+C 0x970e 0xCCD9 donde se apunta el siguiente hoyo
+C 0x9711 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x9715 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x971d hoyos_siguiente: La siguiente
+C 0x971f +0x03 rumbo (0 a 15)
+C 0x9725 modulo 16
+C 0x9727 +0x03 rumbo (0 a 15)
+C 0x972a orden_hoyo: La bola se queda en el hoyo y se enciende su luz
+C 0x972e +0x03 rumbo (0 a 15)
+C 0x9731 la bola siguiente: 15 bytes
+C 0x9739 0xCCDE partida perdida
+C 0x973c 0xCC5F flechas que se encienden en esta vuelta
+C 0x973f 0xCCB9 donde se apunta la siguiente flecha
+C 0x9742 0xCC8C flechas de la vuelta anterior
+C 0x974c 0xCC5F flechas que se encienden en esta vuelta
+C 0x974f 0xCCBB hoyos que cambian en esta vuelta
+C 0x9755 0xCCD9 donde se apunta el siguiente hoyo
+C 0x9758 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x975c +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x9763 mueve_bola: Tantos pasos como su velocidad
+C 0x9766 la bola siguiente: 15 bytes
+C 0x976b mueve_lista: Bola a bola, en el orden de la lista
+C 0x976e +0x02 velocidad: pasos por vuelta
+C 0x9771 +0x06 pasos que quedan
+C 0x9775 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x977b +0x04 paso dentro de la casilla
+C 0x9781 mueve_casilla: Pasa a la casilla siguiente y mira que hay en el borde
+C 0x9787 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x978f +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x9798 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x979e +0x04 paso dentro de la casilla
+C 0x97a4 mueve_casilla: Pasa a la casilla siguiente y mira que hay en el borde
+C 0x97a7 +0x06 pasos que quedan
+C 0x97ab +0x06 pasos que quedan
+C 0x97af mueve_paso: Un paso
+C 0x97b3 pasa_casilla: A la casilla vecina, segun el rumbo
+C 0x97b6 casilla: Lo que la casilla le hace a la bola en el paso en que esta
+C 0x97ba +0x07 casilla: X
+C 0x97bd +0x08 casilla: Y
+C 0x97c3 x4
+C 0x97c4 x8
+C 0x97c5 x16
+C 0x97c6 x32
+C 0x97c7 HL + A
+C 0x97c9 sin pasar de pagina
+C 0x97cc 0xC126 rejilla de la partida: 32 x 28 casillas
+C 0x97d1 +0x05 casilla que pisa
+C 0x97e5 +0x04 paso dentro de la casilla
+C 0x97f2 0x99BD tabla REGLAS
+C 0x97fa +0x03 rumbo (0 a 15)
+C 0x980b casilla_orden: Las cinco ordenes
+C 0x9815 +0x03 rumbo (0 a 15)
+C 0x981d casilla_regla: Fichas de tres bytes
+C 0x9821 orden_tope: Media vuelta, y se enciende
+C 0x9825 orden_hoyo: La bola se queda en el hoyo y se enciende su luz
+C 0x9829 orden_flecha: A favor, un paso mas por vuelta
+C 0x982e orden_cuesta: Hacia abajo baja una altura y corre mas
+C 0x9833 orden_cuesta_2: La cuesta de una curva o un cambio
+C 0x9836 +0x03 rumbo (0 a 15)
+C 0x9839 media vuelta
+C 0x983b modulo 16
+C 0x983d +0x03 rumbo (0 a 15)
+C 0x9840 +0x0B pasos que mide la casilla
+C 0x9846 +0x04 paso dentro de la casilla
+C 0x984b +0x07 casilla: X
+C 0x984e +0x08 casilla: Y
+C 0x9851 apunta_luz: Luz A en la casilla B, C
+C 0x9855 +0x07 casilla: X
+C 0x9858 +0x08 casilla: Y
+C 0x985b +0x03 rumbo (0 a 15)
+C 0x9877 x2
+C 0x9878 x4
+C 0x9879 x8
+C 0x987a x16
+C 0x987b x32
+C 0x987c HL + A
+C 0x987e sin pasar de pagina
+C 0x9881 0xC126 rejilla de la partida: 32 x 28 casillas
+C 0x988c +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0x9892 0xCCD9 donde se apunta el siguiente hoyo
+C 0x9898 x2
+C 0x9899 x4
+C 0x989a x8
+C 0x989e x2
+C 0x989f x4
+C 0x98a0 x8
+C 0x98a3 0xFF: la lista esta vacia
+C 0x98a6 0xCCD9 donde se apunta el siguiente hoyo
+C 0x98ac media vuelta
+C 0x98ae modulo 16
+C 0x98b0 +0x03 rumbo (0 a 15)
+C 0x98bc +0x02 velocidad: pasos por vuelta
+C 0x98c0 flecha_luz: Las flechas de los lados, que se encienden
+C 0x98c5 media vuelta
+C 0x98c7 modulo 16
+C 0x98c9 +0x03 rumbo (0 a 15)
+C 0x98cc +0x0B pasos que mide la casilla
+C 0x98d2 +0x04 paso dentro de la casilla
+C 0x98d7 flecha_luz: Las flechas de los lados, que se encienden
+C 0x98d9 +0x02 velocidad: pasos por vuelta
+C 0x98df flecha_luz: Las flechas de los lados, que se encienden
+C 0x98e3 +0x02 velocidad: pasos por vuelta
+C 0x98eb flecha_arriba: Arriba
+C 0x98fa +0x07 casilla: X
+C 0x98fd +0x08 casilla: Y
+C 0x9902 apunta_luz: Luz A en la casilla B, C
+C 0x9909 apunta_luz: Luz A en la casilla B, C
+C 0x9913 +0x07 casilla: X
+C 0x9916 +0x08 casilla: Y
+C 0x991b apunta_luz: Luz A en la casilla B, C
+C 0x9922 apunta_luz: Luz A en la casilla B, C
+C 0x9926 0xCCB9 donde se apunta la siguiente flecha
+C 0x992d x4
+C 0x992e x8
+C 0x9933 x4
+C 0x9934 x8
+C 0x993a 0xCCB9 donde se apunta la siguiente flecha
+C 0x9949 +0x02 velocidad: pasos por vuelta
+C 0x9953 +0x02 velocidad: pasos por vuelta
+C 0x995a +0x02 velocidad: pasos por vuelta
+C 0x9963 media vuelta
+C 0x9965 modulo 16
+C 0x9967 +0x03 rumbo (0 a 15)
+C 0x996f +0x02 velocidad: pasos por vuelta
+C 0x9973 +0x02 velocidad: pasos por vuelta
+C 0x997a +0x03 rumbo (0 a 15)
+C 0x9986 +0x02 velocidad: pasos por vuelta
+C 0x998f media vuelta
+C 0x9991 modulo 16
+C 0x9993 +0x03 rumbo (0 a 15)
+C 0x9996 +0x0B pasos que mide la casilla
+C 0x9999 +0x04 paso dentro de la casilla
+C 0x999c +0x04 paso dentro de la casilla
+C 0x999f +0x0C altura
+C 0x99a4 +0x02 velocidad: pasos por vuelta
+C 0x99a8 +0x02 velocidad: pasos por vuelta
+C 0x99b6 +0x02 velocidad: pasos por vuelta
+C 0x9e4d +0x09 punto: X
+C 0x9e50 +0x0A punto: Y
+C 0x9e56 +0x03 rumbo (0 a 15)
+C 0x9e5b av_0: Arriba
+C 0x9e5f av_1: Arriba, y a la derecha los pares
+C 0x9e63 av_2: Arriba y a la derecha
+C 0x9e67 av_3: A la derecha, y arriba los impares
+C 0x9e6b av_4: A la derecha
+C 0x9e6f av_5: A la derecha, y abajo los impares
+C 0x9e73 av_6: Abajo y a la derecha
+C 0x9e77 av_7: Abajo, y a la derecha los impares
+C 0x9e7b av_8: Abajo
+C 0x9e7f av_9: Abajo, y a la izquierda los impares
+C 0x9e83 av_10: Abajo y a la izquierda
+C 0x9e87 av_11: A la izquierda, y abajo los pares
+C 0x9e8b av_12: A la izquierda
+C 0x9e8f av_13: A la izquierda, y arriba los pares
+C 0x9e93 av_14: Arriba y a la izquierda
+C 0x9e97 av_15: Arriba, y a la izquierda los pares
+C 0x9e9b av_fin: Guarda el punto
+C 0x9ea1 av_fin: Guarda el punto
+C 0x9ea5 av_fin: Guarda el punto
+C 0x9eaa av_fin: Guarda el punto
+C 0x9eb1 av_fin: Guarda el punto
+C 0x9eb5 av_fin: Guarda el punto
+C 0x9eb9 av_fin: Guarda el punto
+C 0x9ec0 av_fin: Guarda el punto
+C 0x9ec4 av_fin: Guarda el punto
+C 0x9ec9 av_fin: Guarda el punto
+C 0x9ed0 av_fin: Guarda el punto
+C 0x9ed4 av_fin: Guarda el punto
+C 0x9ed8 av_fin: Guarda el punto
+C 0x9edf av_fin: Guarda el punto
+C 0x9ee3 av_fin: Guarda el punto
+C 0x9ee8 av_fin: Guarda el punto
+C 0x9eef av_fin: Guarda el punto
+C 0x9ef3 av_fin: Guarda el punto
+C 0x9ef7 av_fin: Guarda el punto
+C 0x9efe av_fin: Guarda el punto
+C 0x9f02 av_fin: Guarda el punto
+C 0x9f07 av_fin: Guarda el punto
+C 0x9f0e av_fin: Guarda el punto
+C 0x9f12 av_fin: Guarda el punto
+C 0x9f15 +0x09 punto: X
+C 0x9f18 +0x0A punto: Y
+C 0x9f1b +0x04 paso dentro de la casilla
+C 0x9f1f +0x04 paso dentro de la casilla
+C 0x9f23 choques: Mira la bola IX contra todas
+C 0x9f26 +0x06 pasos que quedan
+C 0x9f2a +0x06 pasos que quedan
+C 0x9f2e mueve_paso: Un paso
+C 0x9f32 +0x07 casilla: X
+C 0x9f35 +0x08 casilla: Y
+C 0x9f38 +0x03 rumbo (0 a 15)
+C 0x9f3c 0x9F49 tabla PASA
+C 0x9f3f HL + A
+C 0x9f41 sin pasar de pagina
+C 0x9f6a pasa_fin: Guarda la casilla y mira cuantos pasos mide
+C 0x9f6e pasa_fin: Guarda la casilla y mira cuantos pasos mide
+C 0x9f71 pasa_fin: Guarda la casilla y mira cuantos pasos mide
+C 0x9f75 pasa_fin: Guarda la casilla y mira cuantos pasos mide
+C 0x9f78 pasa_fin: Guarda la casilla y mira cuantos pasos mide
+C 0x9f7c pasa_fin: Guarda la casilla y mira cuantos pasos mide
+C 0x9f7f pasa_fin: Guarda la casilla y mira cuantos pasos mide
+C 0x9f83 +0x07 casilla: X
+C 0x9f86 +0x08 casilla: Y
+C 0x9f8d +0x07 casilla: X
+C 0x9f90 +0x08 casilla: Y
+C 0x9f96 x4
+C 0x9f97 x8
+C 0x9f98 x16
+C 0x9f99 x32
+C 0x9f9a HL + A
+C 0x9f9c sin pasar de pagina
+C 0x9f9f 0xC126 rejilla de la partida: 32 x 28 casillas
+C 0x9fa6 mide_8: Ocho pasos
+C 0x9faa mide_4: Cuatro pasos
+C 0x9fae mide_8: Ocho pasos
+C 0x9fb2 mide_corta: Las vias 0x78 a 0x7F
+C 0x9fb7 mide_8: Ocho pasos
+C 0x9fbc +0x0B pasos que mide la casilla
+C 0x9fc2 0x9FD6 RUMBO_CORTO
+C 0x9fc5 HL + A
+C 0x9fc7 sin pasar de pagina
+C 0x9fcb +0x03 rumbo (0 a 15)
+C 0x9fce mide_8: Ocho pasos
+C 0x9fd2 +0x0B pasos que mide la casilla
+C 0x9fdf 0xCCDB ha habido choque
+C 0x9fe2 0xCA53 las fichas de las bolas, de 15 bytes
+C 0x9fe6 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0x9ff2 0xCCDB ha habido choque
+C 0x9ff8 0xCCDB ha habido choque
+C 0xa002 la bola siguiente: 15 bytes
+C 0xa00a avanza: Un punto en su rumbo. 16 rumbos
+C 0xa012 +0x05 casilla que pisa
+C 0xa017 choca_altura: La misma altura
+C 0xa01b choca_altura: La misma altura
+C 0xa01f choca_altura: La misma altura
+C 0xa023 choca_altura: La misma altura
+C 0xa025 +0x05 casilla que pisa
+C 0xa02a choca_altura: La misma altura
+C 0xa02e choca_altura: La misma altura
+C 0xa032 choca_altura: La misma altura
+C 0xa036 choca_altura: La misma altura
+C 0xa03a +0x0C altura
+C 0xa03d +0x0C altura
+C 0xa041 +0x09 punto: X
+C 0xa044 +0x09 punto: X
+C 0xa04e +0x0A punto: Y
+C 0xa051 +0x0A punto: Y
+C 0xa069 +0x03 rumbo (0 a 15)
+C 0xa075 choca_frente: Vienen de frente
+C 0xa079 0xCCDB ha habido choque
+C 0xa07c +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0xa083 +0x03 rumbo (0 a 15)
+C 0xa086 media vuelta
+C 0xa088 modulo 16
+C 0xa08a +0x03 rumbo (0 a 15)
+C 0xa08d +0x0B pasos que mide la casilla
+C 0xa090 +0x04 paso dentro de la casilla
+C 0xa093 +0x04 paso dentro de la casilla
+C 0xa096 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0xa09d +0x02 velocidad: pasos por vuelta
+C 0xa0a0 +0x02 velocidad: pasos por vuelta
+C 0xa0a3 +0x02 velocidad: pasos por vuelta
+C 0xa0a6 +0x02 velocidad: pasos por vuelta
+C 0xa0ae 0xCCDB ha habido choque
+C 0xa0b1 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0xa0b6 choca_roja_2: La roja es la otra
+C 0xa0b8 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0xa0c2 0xCCDE partida perdida
+C 0xa0c6 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0xa0cc +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0xa0cf choca_roja: ...contra roja o plateada, nada
+C 0xa0d1 +0x01 estado: bit 0 color del hoyo, 1 en un hoyo, 2 recien soltada
+C 0xa0d6 choca_vuelta: IX da media vuelta y las dos se cambian la velocidad
+C 0xa0d8 +0x03 rumbo (0 a 15)
+C 0xa0db media vuelta
+C 0xa0dd modulo 16
+C 0xa0df +0x03 rumbo (0 a 15)
+C 0xa0e2 +0x0B pasos que mide la casilla
+C 0xa0e5 +0x04 paso dentro de la casilla
+C 0xa0e8 +0x04 paso dentro de la casilla
+C 0xa0fa choca_vuelta: IX da media vuelta y las dos se cambian la velocidad
+C 0xa0fd lista_dibujos: La lista de lo que hay que pintar
+C 0xa100 pinta_primera: Pinta la lista y apunta donde ha quedado cada bola
+C 0xa104 lista_dibujos: La lista de lo que hay que pintar
+C 0xa107 pinta_lista: Lo mismo, recuperando antes lo que tapaba
+C 0xa10b dibujos_vacios: La lista, desde el principio
+C 0xa10e 0xCA53 las fichas de las bolas, de 15 bytes
+C 0xa112 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0xa119 +0x00 tipo: 0 naranja, 1 azul, 2 plateada, 3 roja
+C 0xa11c +0x09 punto: X
+C 0xa122 +0x0A punto: Y
+C 0xa128 apunta_dibujo: Figura D en X, Y = C, B... en puntos
+C 0xa12b +0x05 casilla que pisa
+C 0xa137 0xA17A tabla CRUCES, menos 2
+C 0xa13a HL + A
+C 0xa13c sin pasar de pagina
+C 0xa13f +0x03 rumbo (0 a 15)
+C 0xa143 dibuja_cruce: La via de arriba, encima de la bola
+C 0xa163 +0x07 casilla: X
+C 0xa166 x2
+C 0xa167 x4
+C 0xa168 x8
+C 0xa16a +0x08 casilla: Y
+C 0xa16d x2
+C 0xa16e x4
+C 0xa16f x8
+C 0xa171 apunta_dibujo: Figura D en X, Y = C, B... en puntos
+C 0xa174 la bola siguiente: 15 bytes
+C 0xa185 0xCCE3 dibujos de esta vuelta: X, Y y figura
+C 0xa188 0xCCDF donde se apunta el siguiente dibujo
+C 0xa18e 0xCCDF donde se apunta el siguiente dibujo
+C 0xa19a 0xCCDF donde se apunta el siguiente dibujo
+C 0xa19f 0xCD1F donde se pinto cada bola la vez anterior
+C 0xa1a3 0xCCE3 dibujos de esta vuelta: X, Y y figura
+C 0xa1a7 +0x00 X (0xFF: se acabo)
+C 0xa1ad pinta_primera_1: Una figura
+C 0xa1b2 0xCCE3 dibujos de esta vuelta: X, Y y figura
+C 0xa1b6 +0x00 X de antes
+C 0xa1bc devuelve_fondo: 24 x 12 puntos de la pagina 1 a la 0, en el mismo sitio
+C 0xa1c9 +0x00 X (0xFF: se acabo)
+C 0xa1cc +0x01 Y
+C 0xa1cf +0x02 figura
+C 0xa1dc +0x00 X de antes
+C 0xa1df +0x01 Y de antes
+C 0xa1e7 0xA20F tabla FIG_BOLAS
+C 0xa1ea HL + A
+C 0xa1ec sin pasar de pagina
+C 0xa201 +0x00 X (0xFF: se acabo)
+C 0xa204 +0x01 Y
+C 0xa22f 0xCCE3 dibujos de esta vuelta: X, Y y figura
+C 0xa233 0xCD1F donde se pinto cada bola la vez anterior
+C 0xa237 +0x00 X (0xFF: se acabo)
+C 0xa23d pinta_figura: Prepara las dos ordenes del VDP antes de mandar ninguna
+C 0xa242 +0x02 figura
+C 0xa245 0xCD5B figura en curso
+C 0xa24f +0x00 X de antes
+C 0xa252 +0x01 Y de antes
+C 0xa259 prepara_recupera: La orden HMMM de 24 x 12 en 0xC01E
+C 0xa25e +0x00 X (0xFF: se acabo)
+C 0xa261 +0x01 Y
+C 0xa264 +0x02 figura
+C 0xa271 +0x00 X de antes
+C 0xa274 +0x01 Y de antes
+C 0xa27c 0xA20F tabla FIG_BOLAS
+C 0xa27f HL + A
+C 0xa281 sin pasar de pagina
+C 0xa28a prepara_pinta: La orden LMMM transparente de 24 x 12 en 0xC00E
+C 0xa28d 0xCD5B figura en curso
+C 0xa2b2 0xC01E orden que recupera el fondo
+C 0xa2ba +0x00 X de origen (bajo)
+C 0xa2bf +0x01 X de origen (alto)
+C 0xa2c2 +0x02 Y de origen (bajo)
+C 0xa2c5 +0x03 pagina de origen
+C 0xa2ca +0x04 X de destino (bajo)
+C 0xa2cf +0x05 X de destino (alto)
+C 0xa2d3 +0x06 Y de destino (bajo)
+C 0xa2d6 +0x07 pagina de destino
+C 0xa2db +0x08 ancho (bajo)
+C 0xa2df +0x09 ancho (alto)
+C 0xa2e4 +0x0A alto (bajo)
+C 0xa2e8 +0x0B alto (alto)
+C 0xa2eb +0x0C color
+C 0xa2ef +0x0D sentido
+C 0xa2f4 +0x0E la orden
+C 0xa2fd 0xC00E orden del VDP: 15 registros desde R#32
+C 0xa305 +0x00 X de origen (bajo)
+C 0xa30a +0x01 X de origen (alto)
+C 0xa30d +0x02 Y de origen (bajo)
+C 0xa310 +0x03 pagina de origen
+C 0xa315 +0x04 X de destino (bajo)
+C 0xa31a +0x05 X de destino (alto)
+C 0xa31e +0x06 Y de destino (bajo)
+C 0xa321 +0x07 pagina de destino
+C 0xa326 +0x08 ancho (bajo)
+C 0xa32a +0x09 ancho (alto)
+C 0xa32f +0x0A alto (bajo)
+C 0xa333 +0x0B alto (alto)
+C 0xa336 +0x0C color
+C 0xa33a +0x0D sentido
+C 0xa33f +0x0E la orden
+C 0xa348 0xCD5C flechas de hace dos vueltas
+C 0xa34c apaga_flechas: Una lista, con las figuras apagadas
+C 0xa34f 0xCD89 flechas de hace tres
+C 0xa353 apaga_flechas: Una lista, con las figuras apagadas
+C 0xa356 0xCDB6 flechas de hace cuatro
+C 0xa35a apaga_flechas: Una lista, con las figuras apagadas
+C 0xa360 0xCDE3 flechas de hace cinco
+C 0xa368 0xCD89 flechas de hace tres
+C 0xa36b 0xCDB6 flechas de hace cuatro
+C 0xa373 0xCD5C flechas de hace dos vueltas
+C 0xa376 0xCD89 flechas de hace tres
+C 0xa37e 0xCC8C flechas de la vuelta anterior
+C 0xa381 0xCD5C flechas de hace dos vueltas
+C 0xa38c 0xCC8C flechas de la vuelta anterior
+C 0xa393 0xCD5C flechas de hace dos vueltas
+C 0xa397 enciende_flechas: Una lista
+C 0xa39a 0xCD89 flechas de hace tres
+C 0xa39e enciende_flechas: Una lista
+C 0xa3a1 0xCDB6 flechas de hace cuatro
+C 0xa3a5 enciende_flechas: Una lista
+C 0xa3a9 apaga_viejas: Las de la vuelta anterior
+C 0xa3ac 0xCC8C flechas de la vuelta anterior
+C 0xa3b0 enciende_flechas: Una lista
+C 0xa3b3 0xCD5C flechas de hace dos vueltas
+C 0xa3b7 apaga_flechas: Una lista, con las figuras apagadas
+C 0xa3ba 0xCD89 flechas de hace tres
+C 0xa3be apaga_flechas: Una lista, con las figuras apagadas
+C 0xa3c1 0xCDB6 flechas de hace cuatro
+C 0xa3c5 apaga_flechas: Una lista, con las figuras apagadas
+C 0xa3c8 0xCDE3 flechas de hace cinco
+C 0xa3cc apaga_flechas: Una lista, con las figuras apagadas
+C 0xa3d0 0xCC5F flechas que se encienden en esta vuelta
+C 0xa3d4 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa3de 0xA40A tabla FIG_FLECHA_LUZ
+C 0xa3e1 HL + A
+C 0xa3e3 sin pasar de pagina
+C 0xa3ee +0x00 clase (0xFF: se acabo), X, Y
+C 0xa3f3 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa408 enciende_flechas: Una lista
+C 0xa41c 0xCC8C flechas de la vuelta anterior
+C 0xa420 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa427 0xA453 tabla FIG_FLECHA
+C 0xa42a HL + A
+C 0xa42c sin pasar de pagina
+C 0xa437 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa43c +0x00 clase (0xFF: se acabo), X, Y
+C 0xa451 apaga_flechas: Una lista, con las figuras apagadas
+C 0xa465 0xCCBB hoyos que cambian en esta vuelta
+C 0xa469 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa472 0xCCBB hoyos que cambian en esta vuelta
+C 0xa476 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa47d 0xA4B6 tabla FIG_HOYO
+C 0xa480 HL + A
+C 0xa482 sin pasar de pagina
+C 0xa489 apaga_hoyos_salta: Este no
+C 0xa492 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa497 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa4ac apaga_hoyos: Una lista, con las figuras apagadas
+C 0xa4b4 apaga_hoyos: Una lista, con las figuras apagadas
+C 0xa4bb 0xD02C color de los hoyos que se vacian (2: ninguno)
+C 0xa4c4 0xA4ED tabla LISTAS_HOYOS
+C 0xa4c8 +0x00 una lista de hoyos
+C 0xa4cd +0x00 una lista de hoyos
+C 0xa4da corta_lista: Lista a lista
+C 0xa4dc 0xD02C color de los hoyos que se vacian (2: ninguno)
+C 0xa4e8 corta_hoyo: Un hoyo
+C 0xa509 0xCE10 hoyos: parpadeo, paso 2
+C 0xa50c 0xCE3D hoyos: parpadeo, paso 4
+C 0xa50f 0xCE6A hoyos: parpadeo, paso 6
+C 0xa512 0xCE97 hoyos: parpadeo, paso 8
+C 0xa515 0xCEC4 hoyos: parpadeo, paso 10
+C 0xa518 0xCEF1 hoyos: parpadeo, paso 12
+C 0xa51b 0xCF1E hoyos: parpadeo, paso 1
+C 0xa51e 0xCF4B hoyos: parpadeo, paso 3
+C 0xa521 0xCF78 hoyos: parpadeo, paso 5
+C 0xa524 0xCFA5 hoyos: parpadeo, paso 7
+C 0xa527 0xCFD2 hoyos: parpadeo, paso 9
+C 0xa52a 0xCFFF hoyos: parpadeo, paso 11
+C 0xa532 apaga_hoyos: Una lista, con las figuras apagadas
+C 0xa535 0xCE6A hoyos: parpadeo, paso 6
+C 0xa539 apaga_hoyos: Una lista, con las figuras apagadas
+C 0xa53c 0xCE97 hoyos: parpadeo, paso 8
+C 0xa540 apaga_hoyos: Una lista, con las figuras apagadas
+C 0xa543 0xCEC4 hoyos: parpadeo, paso 10
+C 0xa547 apaga_hoyos: Una lista, con las figuras apagadas
+C 0xa54d 0xCEF1 hoyos: parpadeo, paso 12
+C 0xa555 0xCEC4 hoyos: parpadeo, paso 10
+C 0xa558 0xCFFF hoyos: parpadeo, paso 11
+C 0xa560 0xCFD2 hoyos: parpadeo, paso 9
+C 0xa563 0xCEC4 hoyos: parpadeo, paso 10
+C 0xa56b 0xCE97 hoyos: parpadeo, paso 8
+C 0xa56e 0xCFD2 hoyos: parpadeo, paso 9
+C 0xa576 0xCFA5 hoyos: parpadeo, paso 7
+C 0xa579 0xCE97 hoyos: parpadeo, paso 8
+C 0xa581 0xCE6A hoyos: parpadeo, paso 6
+C 0xa584 0xCFA5 hoyos: parpadeo, paso 7
+C 0xa58c 0xCF78 hoyos: parpadeo, paso 5
+C 0xa58f 0xCE6A hoyos: parpadeo, paso 6
+C 0xa597 0xCE3D hoyos: parpadeo, paso 4
+C 0xa59a 0xCF78 hoyos: parpadeo, paso 5
+C 0xa5a2 0xCF4B hoyos: parpadeo, paso 3
+C 0xa5a5 0xCE3D hoyos: parpadeo, paso 4
+C 0xa5ad 0xCE10 hoyos: parpadeo, paso 2
+C 0xa5b0 0xCF4B hoyos: parpadeo, paso 3
+C 0xa5b8 0xCF1E hoyos: parpadeo, paso 1
+C 0xa5bb 0xCE10 hoyos: parpadeo, paso 2
+C 0xa5c3 0xCCBB hoyos que cambian en esta vuelta
+C 0xa5c6 0xCF1E hoyos: parpadeo, paso 1
+C 0xa5d5 enciende_hoyos: Una lista
+C 0xa5d8 0xCE6A hoyos: parpadeo, paso 6
+C 0xa5dc enciende_hoyos: Una lista
+C 0xa5df 0xCE97 hoyos: parpadeo, paso 8
+C 0xa5e3 enciende_hoyos: Una lista
+C 0xa5e6 0xCEC4 hoyos: parpadeo, paso 10
+C 0xa5ea enciende_hoyos: Una lista
+C 0xa5ed 0xCEF1 hoyos: parpadeo, paso 12
+C 0xa5f1 enciende_hoyos: Una lista
+C 0xa5f5 0xCCBB hoyos que cambian en esta vuelta
+C 0xa5f9 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa603 0xA63C tabla FIG_HOYO_LUZ
+C 0xa606 HL + A
+C 0xa608 sin pasar de pagina
+C 0xa60f enciende_hoyos_salta: Este no
+C 0xa618 +0x00 clase (0xFF: se acabo), X, Y
+C 0xa61d +0x00 clase (0xFF: se acabo), X, Y
+C 0xa632 enciende_hoyos: Una lista
+C 0xa63a enciende_hoyos: Una lista

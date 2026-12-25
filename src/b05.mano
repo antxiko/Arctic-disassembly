@@ -1,0 +1,13 @@
+# Banco 5: solo datos, los carteles y medio fondo de los asteroides.
+D 0x8000 0x8B8E CARTEL_OTRA_VEZ  El cartel de la derrota, TRY AGAIN! / HIT SPACE KEY: 87 bytes x 34 lineas; el color 15 es transparente
+F 0x8000 29
+D 0x8B8E 0x8E8E ROTULO_TIEMPO  El rotulo donde va el tiempo: 64 bytes x 12 lineas
+F 0x8B8E 64
+D 0x8E8E 0x9000 SOBRA_B5  Relleno: 0xFF
+F 0x8E8E 32
+D 0x9000 0x9C65 IMAGEN_10  El fondo de los asteroides, abajo a la izquierda: 128 x 106 bytes comprimidos
+F 0x9000 32
+D 0x9C65 0xB1FE IMAGEN_11  El fondo de los asteroides, abajo a la derecha: 128 x 106 bytes comprimidos
+F 0x9C65 32
+D 0xB1FE 0xC000 RESTO_FONDO  Un trozo comprimido del fondo de las galaxias: no lo lee nadie
+F 0xB1FE 32

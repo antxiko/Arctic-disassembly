@@ -1,0 +1,1955 @@
+# Banco 0: fijo en 0x4000. Arranque, VDP, descompresion, dibujo de los escenarios, menu CONFIG, sonido.
+D 0x4000 0x4010 CABECERA  "AB" e INIT = 0x4010; lo demas, ceros
+B 0x4010 ===== ARRANQUE =====
+L 0x4010 INIT  La BIOS entra aqui: vacia la RAM, busca las ranuras y pasa al titulo
+C 0x4010 desde aqui no hay interrupcion hasta que el juego pone la suya
+C 0x4011 un `ret`
+C 0x4013 en H.TIMI: nadie cuelga nada de la interrupcion
+C 0x401C de 0xC000 a 0xF37F, toda la RAM del juego
+C 0x4027 el refresco: lo unico que cambia de un arranque a otro
+C 0x402D gasta de 1 a 256 numeros al azar... que despues nadie usa
+C 0x4035 el resto del arranque
+L 0x4038 busca_ranuras  Apunta donde esta el cartucho y donde la RAM, y copia a RAM el cambio de banco
+C 0x4040 el cartucho tambien en 0x8000
+C 0x4043 banco 1: el resto del codigo
+C 0x404E la rutina que cambia de banco tiene que verse
+C 0x4051 aunque la ventana 0x8000 este en la RAM
+C 0x4054 seis bytes
+L 0x405A mi_ranura  A = la ranura en la que corre 0x4000, con su subranura
+C 0x405D los bits 2 y 3: la pagina de 0x4000
+C 0x4062 esta expandida?
+C 0x406C no: basta con la primaria
+C 0x406E la copia de la seleccion de subranuras esta cuatro bytes mas alla
+C 0x4073 los bits de la pagina de 0x4000
+L 0x4077 ranura_ram  A = la ranura de la RAM: la que hay en 0xC000
+C 0x407A los bits 6 y 7: la pagina de 0xC000
+C 0x4089 sin expandir
+C 0x408F los bits 6 y 7 de las subranuras
+C 0x4094 a los bits 2 y 3
+L 0x4098 pon_banco_ei  Se copia a 0xF080: banco A en 0x8000 y `ei`
+C 0x4099 mapper: ventana 0x8000
+L 0x409E sigue_arranque  Calla el PSG, prepara la pantalla y salta al banco 1
+C 0x409E INITIO: el PSG a cero
+C 0x40A4 0xBF: los tres tonos y los tres ruidos cerrados
+C 0x40AE b01:800C, el juego
+B 0x40B1 ===== LA ROM COMO 128 KB SEGUIDOS =====
+L 0x40B1 a_banco  De direccion lineal a banco puesto y HL en la ventana (A = mitad de la ROM, HL = el resto)
+C 0x40B1 los dos bits altos de HL
+C 0x40B3 pasan a A
+C 0x40B7 y se devuelven a su sitio
+C 0x40BB queda apuntado: `siguiente_byte` lo va subiendo
+C 0x40C1 el banco, por la copia de RAM
+C 0x40C7 y el cartucho en la ventana, por si estaba la RAM
+C 0x40D0 lo que queda dentro del banco
+C 0x40D3 mas 0x8000
+L 0x40D7 a_banco_1  Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x40E1 mapper: ventana 0x8000
+L 0x40E6 siguiente_byte  Lee en A el byte al que apunta DE y avanza; si se sale de la ventana, banco siguiente
+C 0x40E8 solo si E ha dado la vuelta puede haberse salido
+C 0x40ED 0xC000: se acabo el banco
+C 0x40F3 el byte leido se guarda en E, que vale 0
+C 0x40FF el banco siguiente empieza en 0x8000
+B 0x4103 ===== EL AZAR (solo lo gasta el arranque) =====
+L 0x4103 azar  Semilla = semilla x 0x3D09 - 1; A = su byte bajo
+C 0x410F resta uno en vez de sumar: tambien vale
+L 0x4118 multiplica  HL = HL x DE
+C 0x411F el byte alto, si no es cero
+L 0x4123 multiplica_8  HL = HL x 256 + BC x A, bit a bit, desenrollado
+C 0x4123 bit 7 de A
+C 0x4128 bit 6
+C 0x412D bit 5
+C 0x4132 bit 4
+C 0x4137 bit 3
+C 0x413C bit 2
+C 0x4141 bit 1
+C 0x4146 bit 0
+B 0x414C ===== EL VDP =====
+L 0x414C enciende  Pantalla encendida (R#1, bit 6)
+C 0x4151 bit 6: se ve la pantalla
+L 0x415C apaga  Sin sprites y con la pantalla apagada
+C 0x4161 R#8, bit 1: fuera sprites
+C 0x416C R#1, bit 6: solo se ve el borde
+L 0x4177 borra_pantalla  Apaga, borra las 212 lineas de la pagina y quita los sprites
+C 0x417D SCREEN 7 u 8?
+C 0x417F 212 lineas de 128 bytes
+C 0x4184 212 lineas de 256 bytes
+L 0x4191 prepara_scr7  Escribe en RAM las rutinas de puerto, pone SCREEN 7, borra las dos paginas y deja la paleta en negro
+C 0x4191 un `ret`
+C 0x4193 E = puerto de lectura, D = puerto de escritura
+C 0x4197 el codigo de `out (n),a`
+C 0x41A0 el puerto siguiente: control
+C 0x41A8 el siguiente: paleta
+C 0x41B0 el codigo de `in a,(n)`
+C 0x41B9 el siguiente: estado
+C 0x41C1 SCREEN 7: 512 x 212, 16 colores
+C 0x41D4 color 0, negro
+C 0x41E9 R#8, bit 5: el color 0 no es transparente
+C 0x41F7 R#9, bit 7: 212 lineas
+C 0x4209 R#1, bit 0: sprites sin ampliar
+C 0x4214 R#1, bit 1: sprites de 8 x 8
+C 0x4231 la pagina entera
+L 0x4240 paleta_negra  Los 16 colores a cero
+C 0x4243 SETPLT, el color 0
+C 0x424C el resto, a mano: el VDP avanza solo de color
+C 0x4254 hasta el 15
+B 0x425A ===== LETRAS (la lista de melodias) =====
+L 0x425A escribe  HL -> direccion de VRAM y texto acabado en 0; lo pinta
+C 0x425E HL = VRAM, DE = texto
+C 0x425F la letra
+C 0x4260 0: se acabo
+L 0x4268 pinta_letra  La letra A en la direccion HL de la VRAM, a 4 bytes por letra en SCREEN 5 y 8 en SCREEN 7
+C 0x426C la letra 0 es el espacio
+C 0x4272 ocho bytes por letra
+C 0x427D el color
+C 0x4284 en los dos nibles
+C 0x428B bit 7: en negativo
+C 0x4297 bit 6: doble de alto
+C 0x42A1 ocho lineas
+C 0x42A7 los ocho puntos de la linea
+C 0x42C3 en SCREEN 7, el doble de bytes
+C 0x42E4 a doble altura, la linea otra vez
+C 0x42E7 cuanto mide una linea
+C 0x42EF 128 bytes en SCREEN 5
+C 0x4338 256 bytes en SCREEN 7: basta con `inc h`
+C 0x4344 linea siguiente
+C 0x434E cuatro bytes por letra
+C 0x4352 u ocho
+L 0x435B dos_puntos  Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x436D los dos bits que tocan
+C 0x4371 ninguno: fondo
+C 0x4379 solo el de la izquierda
+C 0x4381 solo el de la derecha
+L 0x4384 un_punto  En SCREEN 7, un byte entero por punto
+C 0x4389 0xFF: los dos nibles en blanco
+L 0x438B dos_puntos_neg  Lo mismo, con el papel pintado
+C 0x439B ninguno: los dos pintados
+L 0x43B2 un_punto_neg  Y un byte por punto
+B 0x43B9 ===== ENTRADA DE OTRO PROGRAMA: NADIE LA LLAMA =====
+L 0x43B9 nadie_espera_boton  Z si hay disparo en los mandos o el espacio. Ningun salto del cartucho llega aqui
+C 0x43BC bit 4: el disparo
+C 0x43C8 el espacio
+L 0x43CB nadie_lee_mandos  Mezcla mando 1, mando 2 y teclado en 0xC00C. Ningun salto del cartucho llega aqui
+C 0x43D1 mando 1
+C 0x43D9 mando 2
+C 0x43DE y si no, el teclado
+C 0x43E5 lee un byte de mitad de la rejilla: resto de otro programa, aqui 0xC3FF no es nada
+C 0x43EF el disparo solo vale recien apretado
+C 0x43F4 seguia apretado: no cuenta
+C 0x4409 igual que antes: nada apretado
+L 0x440D nadie_teclado  Las flechas y el espacio como un mando: bits 0 a 5
+C 0x4412 arriba
+C 0x4418 abajo
+C 0x441E izquierda
+C 0x4424 derecha
+C 0x442A espacio
+C 0x4430 el bit 3 de la fila 8: DEL
+L 0x4438 nadie_mando  Acarreo si hay algo apretado en A
+C 0x4439 seis bits de un mando
+D 0x4442 0x4742 LETRAS  96 letras de 8 x 8, desde el espacio (0x20); el bit 0 es el punto de la izquierda
+F 0x4442 8
+B 0x4742 ===== ORDENES DEL VDP =====
+L 0x4742 nadie_rellena  HMMV: un rectangulo de (H, L) a (D, E) con el color B, en puntos de SCREEN 5. Ningun salto llega aqui
+C 0x4744 R#17 = 0x24: los registros, seguidos desde R#36
+C 0x474F el puerto de los registros indirectos
+C 0x4753 DX
+C 0x4757 DY
+C 0x475D DIX = 1: hacia la izquierda
+C 0x4769 DIY = 1: hacia arriba
+C 0x4772 NX
+C 0x4778 NY
+C 0x477C el color
+C 0x477E los sentidos
+C 0x4782 0xC0: HMMV
+C 0x4786 y a esperar, donde las demas
+L 0x4789 nadie_franja  YMMM: mueve en vertical una franja, de L a E, de alto y sentido segun quien sea mayor. Ningun salto llega aqui
+C 0x478B R#17 = 0x22: desde R#34
+C 0x4795 el puerto de los registros indirectos
+C 0x4799 SY
+C 0x479D alto con signo
+C 0x479F DIY = 1: hacia arriba
+C 0x47AB D = X, E = Y de destino, del BC de entrada
+C 0x47AE DX
+C 0x47B2 DY
+C 0x47B6 el ancho no cuenta: hasta el borde
+C 0x47BA NY
+C 0x47BE ni el color
+C 0x47C1 los sentidos
+C 0x47C3 0xE0: YMMM
+C 0x47C7 y a esperar, donde las demas
+L 0x47C9 copia_lineal  HMMM de (H, L) - (D, E) a (B, C), todo en unidades de dos puntos
+C 0x47CB se salta la otra entrada
+L 0x47CD nadie_copia_lineal_c  Otra entrada, con L = C. Ningun salto llega aqui
+L 0x47D0 copia_lineal_1  Monta la orden registro a registro: vale para cualquier sentido
+C 0x47D0 R#17 = 0x20: los registros, seguidos desde R#32
+C 0x47DA el cuarto puerto: escribe registros indirectos
+C 0x47DF SX = 2 x H
+C 0x47E7 SY = 2 x L
+C 0x47EF ancho con signo
+C 0x47F1 DIX = 1: hacia la izquierda
+C 0x47FA alto con signo
+C 0x47FC DIY = 1: hacia arriba
+C 0x4807 los BC de entrada
+C 0x4809 DX = 2 x B
+C 0x4811 DY = 2 x C
+C 0x4819 NX
+C 0x4821 NY
+C 0x4829 el color no cuenta
+C 0x482C los sentidos
+C 0x482E 0xD0: HMMM
+L 0x4833 copia_lineal_fin  Espera a que el VDP acabe
+C 0x4835 S#2
+C 0x483D bit 0: orden en marcha
+L 0x484F calca_figura  LMMM transparente de 24 x 12 puntos: de (2D, HL) a (2E, BC). Es quien pinta vias, agujas, bolas y luces
+C 0x4852 los 15 registros, preparados en RAM
+C 0x4859 en SCREEN 7 las X van de dos en dos
+C 0x4879 24 puntos, que son 12 de los de SCREEN 5
+C 0x4882 12 lineas
+C 0x4892 0x98: LMMM con TIMP, el color 0 no pinta
+C 0x48AD R#32 a R#46
+L 0x48B3 estado  A = registro de estado A del VDP; lo deja elegido en R#15
+C 0x48B5 R#15
+C 0x48B9 y lo lee: leer S#0 borra el aviso de cuadro
+L 0x48BC espera_vdp  Espera al VDP. Como leer S#0 borra el aviso de cuadro, si lo habia hace el trabajo de la interrupcion
+C 0x48C1 S#2
+C 0x48C6 bit 0: orden en marcha
+C 0x48CB S#0
+C 0x48CF bit 7: el cuadro se ha acabado mientras tanto?
+C 0x48D4 si: la interrupcion ya no saltara; se hace aqui
+L 0x48DC espera_vdp_sin  Lo mismo, pero si habia cuadro lo pierde... salvo que la primera mirada encuentre al VDP ocupado
+C 0x48E1 S#2
+C 0x48E8 ocupado: sigue por la otra, que si lo mira
+C 0x48EC S#0: aqui el aviso se borra y se pierde
+L 0x48F0 manda_recupera  Manda la orden preparada en 0xC01E: el trozo de fondo donde estaba una bola
+C 0x4904 los 15 registros
+L 0x490A manda_pinta  Manda la orden preparada en 0xC00E: la bola en su sitio nuevo
+C 0x491E los 15 registros
+L 0x4924 copia_figura  HMMM de 24 x 12 puntos, con los mismos parametros que `calca_figura`: devuelve un trozo de fondo
+C 0x4927 los 15 registros
+C 0x494E 24 puntos
+C 0x4957 12 lineas
+C 0x4967 0xD0: HMMM
+C 0x4982 R#32 a R#46
+L 0x4988 registro  R#C = B, a mano, y apunta la copia de la BIOS
+C 0x498D bit 7: es un registro
+C 0x4993 0xF3DF para R#0 a R#7
+C 0x499B 0xFFE7 desde R#8
+B 0x49A6 ===== SPRITES: NADIE LOS USA =====
+L 0x49A6 nadie_sprite  Pone el sprite A (Y, X, dibujo) y su color C. Ningun salto del cartucho llega aqui
+C 0x49A8 32 sprites
+C 0x49AB cuatro bytes de atributos cada uno
+C 0x49CF el color ya es ese?
+C 0x49D7 16 bytes de color por sprite
+C 0x49DB la tabla de colores
+L 0x49ED nadie_sprite_or  El mismo, con un dibujo de colores en HL al que se le suma C. Ningun salto llega aqui
+C 0x4A14 la tabla de colores
+C 0x4A1B 16 lineas
+L 0x4A29 quita_sprites  Los 32 sprites fuera de la pantalla y sus colores sin poner
+C 0x4A31 Y = 217
+C 0x4A42 color desconocido en los 32
+B 0x4A4E ===== LA INTERRUPCION =====
+L 0x4A4E pon_interrupcion  Guarda H.TIMI y pone la suya
+C 0x4A58 cinco bytes
+C 0x4A5A un `jp`
+C 0x4A65 nada apretado
+L 0x4A6F nadie_quita_interrupcion  Devuelve H.TIMI. Ningun salto del cartucho llega aqui
+C 0x4A79 cinco bytes
+L 0x4A7D nadie_espera_cuadro  Espera un cuadro. Ningun salto del cartucho llega aqui
+C 0x4A86 ha cambiado?
+L 0x4A8B interrupcion  Cada cuadro: teclado, mandos, musica y efectos
+C 0x4A8C el teclado de la BIOS, siempre a punto de contar: no llega a leer teclas
+C 0x4A94 un cuadro mas
+C 0x4A95 fila 7: ESC es el bit 2 y RETURN el 7
+C 0x4A9D fila 8: espacio y flechas
+C 0x4AAF y lo que hubiera colgado antes
+L 0x4AB2 mandos  Si no hay flechas ni espacio, los dos mandos valen por la fila 8
+C 0x4AB6 flechas y espacio
+C 0x4AB9 mando 1
+C 0x4AC6 mando 2
+C 0x4AD2 lo de los dos a la vez
+C 0x4AD6 arriba
+C 0x4ADA como la flecha arriba
+C 0x4ADC abajo
+C 0x4AE2 izquierda
+C 0x4AE8 derecha
+C 0x4AF0 el disparo A
+C 0x4AF4 como el espacio
+C 0x4AF9 y se mezcla con lo del teclado
+B 0x4AFF ===== EFECTOS DE SONIDO =====
+L 0x4AFF fx_flecha  El toque de una flecha al pasar una bola
+C 0x4B05 FX_FLECHA
+D 0x4B12 0x4B26 FX_FLECHA  Efecto 3: palabra con sus pasos (0x4B22), registros del PSG hasta 0xFF (2: 0x97, 3: 1, 9: 0x10, 11: 0, 12: 0x17, 13: 3) y los pasos: registro, valor, cuadros. El primer paso dura siempre 1: su 8 no se lee
+F 0x4B12 1,w1,12,1,3,1
+L 0x4B26 fx_hoyo  El toque de un hoyo que se enciende o se vacia, y el de un choque
+C 0x4B2C FX_HOYO
+D 0x4B39 0x4B4D FX_HOYO  Efecto 3, con los mismos campos: tono 0x0014, envolvente 0x041E
+F 0x4B39 1,w1,12,1,3,1
+L 0x4B4D prepara_fx  Vacia las 20 fichas de efecto y suelta el PSG
+C 0x4B57 204 bytes
+C 0x4B62 ningun efecto
+L 0x4B6F pide_fx  El efecto de DE, por el canal B
+C 0x4B6F mezclador: abre el tono B
+L 0x4B73 nadie_fx_ruido  Otra mascara: tono B y ruido B. El `jr` de 4B71 se la salta y nadie entra aqui
+C 0x4B73 mezclador: tono B y ruido B
+L 0x4B75 pide_fx_1  Rellena la ficha de 10 bytes que dice su primer byte
+C 0x4B7C x5
+C 0x4B7F x10
+C 0x4B85 nuevo
+C 0x4B88 la mascara del mezclador
+C 0x4B8A los pasos
+C 0x4B90 por donde va
+C 0x4B94 y donde empieza
+C 0x4B98 el primer paso dura un cuadro
+C 0x4B9B detras de los pasos, los registros del principio
+L 0x4BA0 cuadro_fx  Los efectos, un cuadro
+C 0x4BB2 la primera vez, el PSG en silencio
+L 0x4BBA psg_lista  Parejas registro, valor hasta un 0xFF
+D 0x4BC6 0x4BCB PSG_CALLA  R#7 = 0xBF, R#9 = 0 y 0xFF
+L 0x4BCB fx_elige  Manda el efecto en marcha de numero mas bajo
+C 0x4BD2 20 fichas
+C 0x4BDF la siguiente
+C 0x4BE1 ninguno
+C 0x4BE4 su numero
+C 0x4BEB recien pedido: entra
+C 0x4BF0 el de siempre: nada que hacer
+C 0x4BF3 ya no es nuevo
+C 0x4C0B los demas esperan callados
+C 0x4C18 sus registros del principio
+L 0x4C2A fx_mezclador  Abre en R#7 lo que pide el efecto
+C 0x4C31 la mascara
+C 0x4C3A los bits a 0 abren
+C 0x4C3D sin efecto, HL queda en 0xC122, que vale 0xFF: no cambia nada
+C 0x4C45 y el mezclador se queda como lo dejo el ultimo efecto
+L 0x4C4E fx_registro  Escribe el registro y el valor del paso
+L 0x4C64 fx_pasos  Avanza todas las fichas en marcha
+C 0x4C6A 20 fichas
+L 0x4C7B fx_paso  Un cuadro de una ficha: al acabar el paso, el siguiente
+C 0x4C8B tres bytes por paso
+C 0x4C8F 0xFF: se acabo
+C 0x4C92 0xFE: vuelta a empezar (ninguno de los dos lo lleva)
+C 0x4C9B los cuadros de este paso
+L 0x4CA2 fx_acaba  Tono y volumen del canal B a cero, y ficha libre
+C 0x4CA2 C = 2: el tono B
+C 0x4CA8 su parte alta
+C 0x4CAC de 3 sale el 1: canal B
+C 0x4CAE su volumen
+L 0x4CB8 fx_repite  Al primer paso otra vez
+D 0x4CC9 0x4DB3 CAPAS  32 punteros a las listas de capas, y las listas: direcciones de la segunda mitad de la ROM (0x10000 + n) hasta un 0xFFFF; de una a tres capas
+F 0x4CC9 w8
+B 0x4DB3 ===== LAS VIAS =====
+L 0x4DB3 pinta_vias  Pinta las capas y busca las agujas
+L 0x4DBA descomprime_capa  La capa HL (segunda mitad de la ROM) a 0xC4A6, 32 x 30 casillas
+C 0x4DBF el primer byte: el orden
+C 0x4DC8 bit 7
+L 0x4DDA capa_columnas  Por columnas
+L 0x4DE6 capa_columnas_tira  Una tira: 0 acaba, 1-127 repite, 128-255 copia
+C 0x4DF2 una mas de lo que dice
+C 0x4DFC fuera el bit de copia
+C 0x4DFE y una mas
+L 0x4E09 pon_abajo  La casilla y a la de debajo; al acabar la columna, a la siguiente
+C 0x4E0A 32 bytes hasta la fila siguiente
+C 0x4E19 columna siguiente
+L 0x4E24 capa_filas  Por filas
+L 0x4E30 capa_filas_tira  Una tira, igual que por columnas
+C 0x4E3C una mas de lo que dice
+C 0x4E46 fuera el bit de copia
+C 0x4E48 y una mas
+L 0x4E53 pon_derecha  La casilla y a la de al lado; al acabar la fila, a la siguiente
+C 0x4E5C la fila siguiente
+L 0x4E6E pinta_capas  La hoja en la pagina 1 y cada capa con su color
+C 0x4E7A la hoja de casillas
+C 0x4E8F palabras
+C 0x4EA7 la primera capa
+C 0x4EAA y a la pantalla
+C 0x4EB8 0xFF: no hay mas
+C 0x4EBD la segunda
+C 0x4ECC la hoja, tenida de azul
+C 0x4EED no hay tercera
+C 0x4EEE la tercera
+C 0x4EFD la hoja otra vez como era
+C 0x4F00 y tenida de rojo
+L 0x4F13 pinta_capa  Las 26 filas de la capa, cada 8 puntos
+C 0x4F16 desde la esquina
+C 0x4F19 26 filas
+C 0x4F1C 32 casillas
+C 0x4F23 8 puntos a la derecha, en puntos de SCREEN 5
+C 0x4F2C 8 lineas abajo
+L 0x4F34 pinta_azules  Las agujas azules, en la postura que tengan
+C 0x4F3B X = 0: se acabo la lista
+C 0x4F4E la figura de la otra postura esta en el byte siguiente
+C 0x4F64 se salta la que no toca
+L 0x4F68 pinta_rojas  Las agujas rojas, en la postura que tengan
+C 0x4F82 cual de sus dos figuras
+C 0x4F98 se salta la que no toca
+L 0x4F9C pinta_aguja  La figura A de la fila de debajo de la pantalla, en las dos paginas: la que se ve y la limpia
+C 0x4F9C x2
+C 0x4F9F x6
+C 0x4FA0 x12: el byte de la hoja
+C 0x4FA4 linea 212 de la pagina 0
+C 0x4FA9 en la que se ve
+C 0x4FAF y en la 1, de donde se recupera el fondo
+L 0x4FB5 nadie_dibujo_a  `dibujo` de 12 x 12 desde la primera mitad. Ningun salto llega aqui
+L 0x4FC2 nadie_dibujo_b  Y desde la segunda. Ningun salto llega aqui
+L 0x4FCF dibujo_alto  `dibujo` desde la primera mitad de la ROM
+L 0x4FDC nadie_dibujo_c  Y desde la segunda. Ningun salto llega aqui
+L 0x4FE9 pinta_sombras  Vacia la rejilla y pinta las sombras de las vias; de paso, une las capas en la rejilla
+C 0x4FF1 897 bytes
+C 0x4FF6 0xC0: la marca de cruce de la primera capa
+C 0x5007 la hoja, toda de color 3
+C 0x5027 las listas de capas
+C 0x503F 0xFF: no hay mas
+C 0x5046 su sombra
+C 0x5049 y a la rejilla
+C 0x504F 0x10 mas por capa
+L 0x5057 sombra_capa  Como `pinta_capa`, seis puntos mas abajo y a la derecha, y 25 filas
+C 0x505A X = 6
+C 0x505C Y = 6
+C 0x505E 25 filas
+L 0x5079 une_capa  Pasa la capa a la rejilla; donde ya habia via, apunta un cruce
+C 0x507F 896 casillas
+C 0x5083 nada en esta capa
+C 0x5087 sitio libre
+C 0x508B la figura de la via de arriba
+C 0x5092 mas la marca de la capa: 0xD0 o 0xE0
+L 0x50A0 pinta_casilla  La casilla A en (H, L). Busca su figura en la hoja: fila = nible alto, columna = bajo
+C 0x50A4 desde 0x80, por tabla
+C 0x50A8 de 0x20 a 0x5F: las 16 de la fila 2
+C 0x50AE de 0x60 a 0x7F: las filas 3 y 4
+C 0x50C7 x2
+C 0x50C9 x4
+C 0x50CA x6
+C 0x50CB x12: la linea
+C 0x50D0 x2
+C 0x50D2 x4
+C 0x50D3 x6
+C 0x50D4 x12: el byte
+C 0x50D6 en la pagina 1
+L 0x50DE figura_rara  Las casillas de 0x80 en adelante
+D 0x50ED 0x510A FIGURAS_80  Figura de la hoja para las casillas 0x80 a 0x9C
+F 0x50ED 16
+L 0x510A hoja_a_vram  Descomprime la hoja (ROM 0x08000) en la pagina 1
+C 0x511C control
+C 0x511E 0: se acabo
+C 0x5120 bit 7: copia
+C 0x5126 repite
+C 0x5133 copia
+L 0x513D hoja_sombras  La misma hoja, con todo lo que no sea fondo del color 3
+C 0x514F control
+C 0x5159 el byte, en negro sombra
+C 0x515C repite
+C 0x5169 copia
+L 0x5176 a_sombra  Cada nible que no sea 0 pasa a 3
+C 0x5182 los dos
+C 0x5186 solo el de la izquierda
+C 0x5189 solo el de la derecha
+L 0x518C nadie_dibujo_12  Un dibujo de 12 x 12 que pinta de 0 lo que no es transparente. Ningun salto llega aqui
+C 0x51B3 0xF: transparente
+L 0x51DA dibujo_12  Un dibujo de 12 x 12; solo lo llaman dos rutinas a las que no llega nadie
+C 0x5208 0xF: transparente
+L 0x523C dibujo  Un dibujo sin comprimir de C86E bytes por C86D lineas, de la ROM (DE) a la VRAM (HL); el color 15 es transparente
+C 0x5249 lee la linea que hay debajo
+C 0x5255 y la escribe otra vez
+C 0x5262 el nible de la izquierda es transparente
+C 0x5269 el de la derecha es transparente
+C 0x5270 el del dibujo
+C 0x5272 el de debajo
+C 0x527E los dos transparentes
+C 0x5295 linea siguiente
+B 0x529A ===== EL TABLERO =====
+L 0x529A tablero  Fondo, recuadros y rotulo del escenario; ficha de 33 bytes en FICHAS
+C 0x52AD bit 1: que fondo
+C 0x52B6 bit 0: que paleta
+C 0x52C1 0 o 1, por cuatro
+C 0x52C3 las imagenes 4 a 7 o las 8 a 11
+C 0x52CC arriba a la izquierda
+C 0x52DC arriba a la derecha
+C 0x52F3 linea 106
+C 0x5304 abajo a la derecha
+C 0x530F los recuadros
+C 0x5318 y el rotulo
+L 0x531F recuadros  Cuatro filas de 45 lineas y una de 32
+C 0x5328 45 lineas mas abajo
+C 0x532F la fila de abajo
+L 0x5333 recuadros_fila  Medio recuadro, cinco enteros y otro medio, de 45 lineas
+C 0x5339 el primero vale tambien para el ultimo: el tablero sigue por los lados
+C 0x533F 30 puntos
+C 0x5344 45 lineas
+C 0x5362 cinco
+C 0x537C 90 puntos
+C 0x5385 32 puntos
+L 0x539A recuadros_abajo  Lo mismo, de 32 lineas
+C 0x53A6 30 puntos
+C 0x53AB 32 lineas
+C 0x53C9 cinco
+C 0x53EC 32 puntos
+L 0x5401 recuadro_medio  Lineas de relleno: bordes de color 3 y dentro color 1
+C 0x540A el borde
+C 0x5415 el relleno
+C 0x541C el borde
+L 0x5426 recuadro_borde  Una linea entera de color 3
+L 0x5436 rotulo  El rotulo ARCTIC, donde diga la ficha; con X = 0 no hay
+C 0x543B 216 puntos
+C 0x5440 31 lineas
+C 0x544F por 8: de casillas a bytes y lineas
+C 0x5452 ROM 0x0F1FA
+L 0x545A cartel_derrota  El cartel TRY AGAIN! / HIT SPACE KEY, en el centro
+C 0x545A 174 puntos
+C 0x545F 34 lineas
+C 0x5464 en la segunda mitad de la ROM
+C 0x5469 linea 95, byte 0x54
+L 0x5477 rotulo_tiempo  El rotulo donde va el tiempo
+C 0x5477 128 puntos
+C 0x547C 12 lineas
+C 0x5486 linea 120, byte 0x54
+L 0x5494 titulo  La pantalla de presentacion, en SCREEN 8. A = 0 para jugar, 1 para la lista de melodias
+C 0x549C M3, M4 y M5: SCREEN 8
+C 0x54A5 cuarto 0
+C 0x54B3 cuarto 1
+C 0x54C1 cuarto 2
+C 0x54CF cuarto 3
+C 0x54DE se enciende con todo pintado
+L 0x54E9 titulo_espera  Espacio: a jugar. Flecha izquierda: a la lista de melodias
+C 0x54EC bit 4: izquierda
+C 0x54F3 bit 0: espacio
+L 0x54F9 titulo_melodias  Se ha pulsado la izquierda
+L 0x54FC vuelca_cuarto  128 x 106 bytes de la RAM (0x8000) a la VRAM
+C 0x54FE 128 bytes por linea
+C 0x550A linea siguiente
+L 0x550F tiempo  El tiempo que se ha tardado: HH MM SS
+C 0x5512 linea 121, byte 0x77
+C 0x5519 tres parejas
+C 0x5524 10 puntos hasta la segunda cifra
+C 0x5532 16 hasta la pareja siguiente
+B 0x553C ===== IMAGENES DE UN CUARTO DE PANTALLA =====
+L 0x553C imagen_a_ram  Descomprime la imagen A de IMAGENES en la RAM de 0x8000
+C 0x553D x2
+C 0x553F x6
+C 0x5548 orden
+C 0x554D bytes por fila
+C 0x5552 filas
+C 0x5557 direccion
+C 0x555B mitad de la ROM
+C 0x5565 0: por columnas
+C 0x556F y deja la RAM en la ventana, para leerla de ahi
+L 0x5579 imagen_columnas  Por columnas; va cambiando la ventana entre la ROM y la RAM
+C 0x5587 para leer: el cartucho
+C 0x5592 control
+C 0x5597 0: se acabo
+C 0x5598 bit 7: copia
+C 0x55A2 para escribir: la RAM
+C 0x55AE repite
+C 0x55BC los bytes pasan por 0xC8E4: la ROM y la RAM no se ven a la vez
+C 0x55CA y la RAM
+C 0x55D4 desde el paso intermedio
+L 0x55E1 imagen_abajo  Un byte y a la fila de debajo
+C 0x55EE columna siguiente
+L 0x55FC imagen_filas  Lo mismo, por filas
+C 0x560A para leer: el cartucho
+C 0x5615 control
+C 0x561A 0: se acabo
+C 0x5628 para escribir: la RAM
+C 0x563F el paso intermedio
+C 0x565A copia
+L 0x5664 imagen_derecha  Un byte y al de al lado
+C 0x566A fila siguiente
+D 0x567F 0x56C7 IMAGENES  12 fichas: orden (0 columnas, 1 filas), bytes por fila, filas, direccion lineal (3 bytes). 0 a 3, el titulo; 4 a 7, el fondo de las galaxias; 8 a 11, el de los asteroides
+F 0x567F 1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3,1,1,1,3
+B 0x56C7 ===== EL MENU CONFIG (ESC) =====
+L 0x56C7 config  Quita las bolas, abre el cuadro y espera las flechas
+C 0x56C7 para saber si al cerrar ha cambiado
+C 0x56CD el fondo donde estaban las bolas
+C 0x56D0 la musiquilla de abrir
+C 0x56D5 176 puntos
+C 0x56DA 80 lineas
+C 0x56E1 ROM 0x0D35A
+C 0x56F1 el escenario
+C 0x56F4 y la velocidad
+L 0x56F7 config_bucle  Una vuelta: arriba y abajo, el escenario; derecha e izquierda, la velocidad; ESC, cerrar
+C 0x56FD derecha
+C 0x5704 abajo
+C 0x570B arriba
+C 0x5712 izquierda
+C 0x5719 ESC
+L 0x571F pausa_corta  Unas 0x2000 vueltas de bucle
+L 0x5732 config_lento  Izquierda: velocidad menos 1, hasta 1
+L 0x573F nadie_config_3  Velocidad 3: dar la vuelta por abajo. Ningun salto llega aqui
+L 0x5746 config_rapido  Derecha: velocidad mas 1, hasta 3
+L 0x5753 nadie_config_0  Velocidad 0: dar la vuelta por arriba. Ningun salto llega aqui
+L 0x5759 config_menos  Abajo: escenario menos 1, hasta 0
+L 0x5765 nadie_config_12  Escenario 12: dar la vuelta por abajo, de cuando habia 13. Ningun salto llega aqui
+C 0x5765 doce
+L 0x576C config_mas  Arriba: escenario mas 1, hasta 30
+L 0x5779 nadie_config_e0  Escenario 0: dar la vuelta por arriba. Ningun salto llega aqui
+L 0x577F config_cierra  Musiquilla, borra el cuadro con el fondo limpio de la pagina 1 y vuelve
+C 0x578C de la pagina 1, linea 256
+C 0x5798 176 x 80 puntos a la esquina
+C 0x57A2 si es el mismo escenario
+C 0x57A3 empieza otra vez sin volver a pintar
+C 0x57A6 si no, lo carga
+L 0x57A9 config_escenario  El numero de escenario, en decimal
+C 0x57B5 borra las cifras de antes
+C 0x57BE linea 20, byte 0x1A
+L 0x57C5 config_velocidad  La velocidad, en decimal
+C 0x57D1 borra las cifras de antes
+C 0x57DA linea 46, byte 0x1A
+L 0x57E1 dos_cifras  Las dos cifras BCD de A en HL
+C 0x57E2 la de las decenas
+C 0x57F1 10 puntos a la derecha
+C 0x57F9 la de las unidades
+L 0x57FF cifra  La cifra A (0 a 9), de 16 x 10 puntos, en HL
+C 0x580D las cifras, en ROM 0x0EEDA
+C 0x5811 16 puntos
+C 0x5816 10 lineas
+D 0x5829 0x583D CIFRAS  Donde empieza cada cifra: de 80 en 80 bytes
+F 0x5829 w10
+L 0x583D a_bcd  A en decimal, dos cifras
+C 0x5841 no queda ninguna decena
+C 0x5845 una decena mas
+C 0x584B lo que se ha quitado de mas
+D 0x5856 0x5872 PARTITURAS  14 punteros: 12 melodias y las dos musiquillas de CONFIG
+F 0x5856 w7
+D 0x5872 0x588E INSTRUMENTOS  14 punteros a los instrumentos de cada partitura
+F 0x5872 w7
+D 0x588E 0x58B0 INST_01  Instrumentos de ARCTIC MAIN BGM: 3 de 11 bytes y 1 bytes sueltos
+F 0x588E 11
+D 0x58B0 0x60F3 MEL_01  ARCTIC MAIN BGM: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x58B0 32
+D 0x60F3 0x610A INST_02  Instrumentos de ARCTIC GAME BGM: 2 de 11 bytes y 1 bytes sueltos
+F 0x60F3 11
+D 0x610A 0x6687 MEL_02  ARCTIC GAME BGM: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x610A 32
+D 0x6687 0x669D INST_03  Instrumentos de GAME OVER BGM: 2 de 11 bytes
+F 0x6687 11
+D 0x669D 0x671E MEL_03  GAME OVER BGM: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x669D 32
+D 0x671E 0x673F INST_04  Instrumentos de WINNER BGM: 3 de 11 bytes
+F 0x671E 11
+D 0x673F 0x687F MEL_04  WINNER BGM: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x673F 32
+D 0x687F 0x68AB INST_05  Instrumentos de RAN RAN RAN: 4 de 11 bytes
+F 0x687F 11
+D 0x68AB 0x69FA MEL_05  RAN RAN RAN: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x68AB 32
+D 0x69FA 0x6A1B INST_06  Instrumentos de ONE NIGHT KING: 3 de 11 bytes
+F 0x69FA 11
+D 0x6A1B 0x6B45 MEL_06  ONE NIGHT KING: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x6A1B 32
+D 0x6B45 0x6B71 INST_07  Instrumentos de FIGHTING BALL!: 4 de 11 bytes
+F 0x6B45 11
+D 0x6B71 0x6D58 MEL_07  FIGHTING BALL!: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x6B71 32
+D 0x6D58 0x6D84 INST_08  Instrumentos de NORI! NORI!: 4 de 11 bytes
+F 0x6D58 11
+D 0x6D84 0x6F3B MEL_08  NORI! NORI!: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x6D84 32
+D 0x6F3B 0x6F67 INST_09  Instrumentos de CITY ROUTE 201: 4 de 11 bytes
+F 0x6F3B 11
+D 0x6F67 0x712E MEL_09  CITY ROUTE 201: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x6F67 32
+D 0x712E 0x715A INST_10  Instrumentos de FINAL TOUCH DOWN: 4 de 11 bytes
+F 0x712E 11
+D 0x715A 0x730B MEL_10  FINAL TOUCH DOWN: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x715A 32
+D 0x730B 0x7337 INST_11  Instrumentos de CHILDREN PLAZA: 4 de 11 bytes
+F 0x730B 11
+D 0x7337 0x74BD MEL_11  CHILDREN PLAZA: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x7337 32
+D 0x74BD 0x74E9 INST_12  Instrumentos de PRI PRI HIPS !: 4 de 11 bytes
+F 0x74BD 11
+D 0x74E9 0x76DA MEL_12  PRI PRI HIPS !: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x74E9 32
+D 0x76DA 0x76F0 INST_13  Instrumentos de la musiquilla de abrir CONFIG: 2 de 11 bytes
+F 0x76DA 11
+D 0x76F0 0x771C MEL_13  la musiquilla de abrir CONFIG: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x76F0 32
+D 0x771C 0x7748 MEL_14  la musiquilla de cerrar CONFIG: la partitura en texto, tres voces separadas por `:` y un 0 al final
+F 0x771C 32
+B 0x7748 ===== EL MOTOR DE MUSICA: PARTITURAS EN TEXTO =====
+B 0x7748 Ordenes: C D E F G A B nota, R silencio, detras los cuadros; # sostenido y $ bemol, delante; O octava, T tempo,
+B 0x7748 *n instrumento, @n desafina, N ruido, [n ... ] repite (sin n, para siempre), : cambia de voz.
+B 0x7748 El motor entiende ademas P (portamento), V (volumen fijo), + y - (octava de la nota) y >, que ninguna partitura usa.
+L 0x7748 toca_musica  Empieza la melodia A (1 a 14); con 0, silencio
+C 0x7749 el motor de la interrupcion, parado mientras tanto
+C 0x774E R#7 del PSG: todo cerrado
+C 0x7755 los tres volumenes a 0
+C 0x7765 0: solo callar
+C 0x7772 la partitura
+C 0x7782 sus instrumentos
+C 0x7789 las tres pilas de repeticiones, vacias
+C 0x779B las tres voces, sin partitura
+C 0x77AE la voz empieza aqui
+C 0x77B4 0: se acabo la partitura
+C 0x77B7 `:`: empieza la voz siguiente
+C 0x77BD las tres fichas a cero
+C 0x77D4 42 bytes por ficha
+C 0x77D9 por donde va
+C 0x77DC y donde empieza
+C 0x77E7 los dos a 0xFF: no hay voz
+C 0x77EE la primera nota, al primer cuadro
+C 0x77FA y que suene
+L 0x7802 cuadro_musica  La musica, un cuadro
+C 0x7805 callado
+C 0x780B el motor no se pisa si la interrupcion llega tarde
+C 0x7815 suma de volumenes
+L 0x7818 cuadro_voz  Una voz tras otra
+C 0x781B bit 7: esta voz ya ha acabado
+C 0x7822 alguien sigue: no se calla
+C 0x783A tres voces
+C 0x7841 se esta apagando?
+C 0x784F queda volumen en alguna?
+C 0x7854 no: callado
+L 0x785A voz  Un cuadro de la voz IX: si la nota se ha acabado, lee la partitura hasta la nota siguiente
+C 0x7860 un cuadro menos
+C 0x7869 sigue la misma nota
+C 0x7872 la octava de la ficha
+C 0x787C sin portamento
+L 0x787F voz_lee  Orden tras orden
+C 0x7881 0: fin
+C 0x7883 `:`: fin de la voz
+L 0x788D orden  La orden A; vuelve si no es una nota
+C 0x788D `N`: ruido
+C 0x7892 `[`: repetir desde aqui
+C 0x7897 `]`: hasta aqui
+C 0x789C `*`: instrumento
+C 0x78A1 `P`: portamento
+C 0x78A6 `@`: desafinar
+C 0x78AB `T`: tempo
+C 0x78B0 `V`: volumen fijo
+C 0x78B5 `O`: octava
+C 0x78BA `+`: una octava mas, solo esta nota
+C 0x78BF `-`: una octava menos, solo esta nota
+C 0x78C4 `#`: sostenido
+C 0x78C9 `$`: bemol
+C 0x78CE `>`: apagar
+C 0x78D2 una nota o un silencio: no vuelve
+C 0x78D8 su duracion
+C 0x78DB y su envolvente
+L 0x78E0 orden_apaga  `>`: la melodia se apaga poco a poco. Ninguna partitura la lleva
+L 0x78E6 voz_acaba  La voz no da para mas: silencio y marcada
+L 0x78F1 voz_suena  Guarda por donde va y manda el tono
+L 0x7904 orden_arroba  `@n`: suma n al periodo, para que dos voces iguales no suenen iguales
+L 0x790E orden_abre  `[n`: apila las vueltas y donde empieza
+C 0x7911 16 bytes de pila por voz
+C 0x791D cuantas veces
+C 0x7922 sin numero: 0xFF, para siempre
+L 0x7933 orden_cierra  `]`: si quedan vueltas, atras; si no, desapila
+C 0x7937 16 bytes de pila por voz
+C 0x7949 la pila esta vacia?
+C 0x7954 0xFF: para siempre
+C 0x7958 una menos
+C 0x795D la pila queda como estaba antes del `[`
+L 0x7962 cierra_vuelve  Otra vuelta: DE = principio de la repeticion
+L 0x7965 cierra_todo  Un `]` sin `[`: al principio de la voz
+L 0x796E orden_ruido  `Nn`: solo en la voz 2; n menor de 32, periodo del ruido; de 32 en adelante, fuera ruido
+C 0x7971 la voz 2 es el canal C
+C 0x7978 menor de 32
+C 0x797D R#6 del PSG
+C 0x7982 mientras haya ruido no hay tono
+C 0x798B cierra el ruido C
+L 0x7999 orden_instrumento  `*n`: 7 bytes de envolvente y 4 de vibrato
+C 0x79A3 11 bytes por instrumento
+C 0x79AE a +8 de la ficha
+C 0x79B5 siete
+C 0x79BB clase de vibrato
+C 0x79C0 cuadros antes de que empiece
+C 0x79C8 medio periodo y profundidad
+L 0x79CE orden_tempo  `Tn`: cada unidad de duracion son n cuadros; vale para las tres voces
+L 0x79D6 orden_volumen  `Vn`: volumen fijo, sin subida ni caida. Ninguna partitura la lleva
+L 0x79E8 orden_octava  `On`, o `O+` y `O-` para subir y bajar una
+C 0x79E9 `+`
+C 0x79ED `-`
+L 0x7A08 octava_mas  Una octava mas para esta nota. Ninguna partitura la usa
+L 0x7A0D octava_menos  Una octava menos para esta nota. Ninguna partitura la usa
+L 0x7A12 orden_sostenido  `#`
+L 0x7A18 orden_bemol  `$`
+L 0x7A1E nota  La nota A a periodo del PSG en HL; acarreo si no es una nota
+C 0x7A1E siete notas y el silencio
+C 0x7A2A ni una cosa ni otra: se salta la letra
+C 0x7A2D `R`: silencio
+C 0x7A34 el vibrato vuelve a empezar
+C 0x7A47 mas el semitono
+C 0x7A49 el periodo de la octava 1
+C 0x7A5E por debajo de la octava 1 no hay
+C 0x7A60 ni por encima de la 9
+C 0x7A69 cada octava, la mitad
+C 0x7A74 el ultimo bit perdido, redondeado
+C 0x7A77 lo desafinado
+C 0x7A82 con portamento, el tono de salida ya esta
+L 0x7A8D duracion  El numero de detras de la nota, o el ultimo que hubo, por el tempo
+C 0x7AA0 tantas veces como el tempo
+L 0x7AAA voz_sigue  Un cuadro de una nota que sigue: vibrato, portamento y envolvente
+C 0x7AB8 solo si ha cambiado el tono
+C 0x7ABE se esta apagando?
+C 0x7AC2 un paso de volumen cada tantos cuadros
+C 0x7AD1 cuatro cuadros por cada punto de volumen: cada vez mas deprisa
+L 0x7AD9 envolvente  Fases: 0 sube, 1 cae, 2 se sostiene, 3 se apaga, 4 callada
+C 0x7ADD la fase
+L 0x7AED env_sube  Hasta el volumen maximo
+L 0x7B05 env_cae  Hasta el sostenido
+L 0x7B1C env_sostiene  Hasta que le quedan los cuadros del final
+L 0x7B2E env_apaga  Hasta 0
+L 0x7B38 env_empieza  Al empezar una nota: la primera fase que dure algo
+C 0x7B3B apagandose: no se toca
+C 0x7B44 silencio
+C 0x7B4E la subida
+C 0x7B5C la caida
+C 0x7B77 le queda menos que el final?
+C 0x7B82 el final
+L 0x7B8C env_calla  Fase 4
+L 0x7B97 prepara_vibrato  Medio periodo C y profundidad B: calcula el reparto para sumar la profundidad entera en C cuadros
+C 0x7BAA clase 1: salta de uno a otro
+C 0x7BB0 sin profundidad no hay vibrato
+C 0x7BB8 profundidad negativa: empieza al reves
+C 0x7BC0 mas cuadros que puntos
+C 0x7BCC la mitad, redondeada
+C 0x7BD5 mas puntos que cuadros
+L 0x7BDE vibrato_salto  Clase 1: el tono salta y vuelve
+L 0x7BE9 vibrato  Un cuadro de vibrato
+C 0x7BF1 todavia espera
+C 0x7BFC sigue medio periodo
+C 0x7C08 las cuatro clases
+C 0x7C12 clase 3: una vez y se quita
+L 0x7C1A vib_salta  Clase 1: entero o nada
+L 0x7C2F vib_sierra  Clase 2: vuelve de golpe al principio
+L 0x7C35 vib_triangulo  Clase 0: cambia de sentido
+L 0x7C48 vib_cuenta  Un cuadro del medio periodo
+C 0x7C64 no ha cambiado
+L 0x7C71 reparte  Suma el lado corto y resta el largo: Bresenham, para repartir la profundidad entre los cuadros
+C 0x7C72 mas puntos que cuadros: varios puntos por cuadro
+L 0x7C81 reparte_varios  Hasta que el resto se acabe
+L 0x7C8E orden_portamento  `Pnota1 nota2`: resbala de una a otra. Ninguna partitura la lleva
+C 0x7CA5 la nota de llegada
+C 0x7CBA hacia donde
+C 0x7CD7 mas recorrido que cuadros?
+C 0x7CEC la mitad, redondeada
+L 0x7D02 marca_nota  Las marcas de una nota del portamento: + - # $
+L 0x7D24 portamento  Un cuadro de portamento
+C 0x7D3D mas de un punto por cuadro
+C 0x7D59 toca mover?
+L 0x7D64 portamento_varios  Varios puntos en este cuadro
+L 0x7D8C resbala  Un punto arriba o abajo
+L 0x7DA9 numero  El numero decimal que sigue en la partitura; acarreo si no hay
+C 0x7DB6 por 10
+L 0x7DC1 digito  Una cifra; acarreo si no lo es
+D 0x7DCA 0x7DDA NOTAS  Letra y semitono: C 1, D 3, E 5, F 6, G 8, A 10, B 12 y R, 0xFF
+F 0x7DCA 2
+D 0x7DDA 0x7DF6 PERIODOS  El periodo del PSG de cada semitono en la octava 1, del 0 (do bemol) al 13 (si sostenido). El 1, el do, da 29,3 Hz: suena un si bemol, dos semitonos por debajo de lo escrito
+F 0x7DDA w7
+L 0x7DF6 manda_nota  Tono y mezclador; con periodo 0, silencio
+L 0x7E01 manda_tono  Periodo mas vibrato al canal
+C 0x7E09 el vibrato, con signo
+C 0x7E19 dos registros por canal
+L 0x7E26 abre_canal  Abre el canal C en R#7
+L 0x7E3D cierra_canal  Y lo cierra
+L 0x7E51 bit_canal  E = el bit del canal en R#7, y el del ruido C si hay ruido
+C 0x7E56 un bit por canal
+C 0x7E60 bit 5: el ruido C
+L 0x7E63 manda_volumen  El volumen de la ficha al canal
+C 0x7E6B R#8 a R#10
+L 0x7E72 manda_tono_1  El periodo de la ficha, al canal
+D 0x7E7B 0x8000 SOBRA  Ceros hasta el final del banco
+F 0x7E7B 32
+C 0x5068 ocho puntos a la derecha
+C 0x506D queda la fila?
+C 0x5071 ocho lineas abajo
+C 0x5075 25 filas
+C 0x5201 el byte del dibujo
+C 0x5209 el derecho es transparente?
+C 0x5212 el izquierdo del dibujo
+C 0x5214 y el derecho de debajo
+C 0x5219 el izquierdo es transparente
+C 0x521E y el derecho?
+C 0x5225 el izquierdo de debajo
+C 0x522A los dos transparentes
+C 0x522E vuelve a la VRAM
+C 0x5231 punto siguiente del dibujo
+C 0x5233 doce bytes
+C 0x5237 linea siguiente
+C 0x51A9 el byte del dibujo
+C 0x51B7 el derecho de debajo
+C 0x51BC el izquierdo es transparente
+C 0x51C4 el izquierdo de debajo
+C 0x51CB nada transparente: negro
+C 0x51CC vuelve a la VRAM
+C 0x51D1 doce bytes
+C 0x51D5 linea siguiente
+C 0x51D6 doce lineas
+C 0x7924 donde queda hueco en la pila
+C 0x7927 las vueltas
+C 0x792A y la direccion de despues del corchete
+C 0x792F la pila ha crecido tres bytes
+C 0x7A23 es esta?
+C 0x4BF7 su ficha
+C 0x4BFC apuntada en 0xC123
+C 0x4BFF los que tiene detras
+C 0x4C09 los que suenan...
+C 0x4C14 hasta el ultimo
+C 0x5277 el derecho del dibujo
+C 0x527B tambien es transparente?
+C 0x4A1E el color de esta linea
+C 0x4A20 mas lo de C
+C 0x4A24 16 lineas
+C 0x7DC2 de letra a numero
+C 0x7DC4 pasa de 9?
+C 0x7DC8 y a la letra siguiente
+C 0x4BDA diez bytes por ficha
+C 0x4EA0 la parte alta
+C 0x4F43 Y
+C 0x4F4B C = linea
+C 0x4F40 E = X en puntos
+C 0x4F74 E = X en puntos
+C 0x4F7F C = linea
+C 0x5564 el orden de la imagen
+C 0x5567 por columnas
+C 0x556C por filas
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x4016 0xF37F la pila
+C 0x4019 0xC000 ranura del cartucho
+C 0x4024 quedan?
+C 0x4029 0xC004 semilla del azar
+C 0x4032 busca_ranuras: Apunta donde esta el cartucho y donde la RAM, y copia a RAM el cambio 
+C 0x4038 mi_ranura: A = la ranura en la que corre 0x4000, con su subranura
+C 0x403b 0xC000 ranura del cartucho
+C 0x4048 ranura_ram: A = la ranura de la RAM
+C 0x404b 0xC001 ranura de la RAM en 0x8000
+C 0x405a RSLREG
+C 0x4065 HL + A
+C 0x4067 sin pasar de pagina
+C 0x4077 RSLREG
+C 0x407f 0xFCC1 EXPTBL
+C 0x4082 HL + A
+C 0x4084 sin pasar de pagina
+C 0x40a1 prepara_scr7: Escribe en RAM las rutinas de puerto, pone SCREEN 7, borra las dos pag
+C 0x40a8 WRTPSG
+C 0x40ab borra_pantalla: Apaga, borra las 212 lineas de la pagina y quita los sprites
+C 0x40c4 0xC000 ranura del cartucho
+C 0x40c9 ENASLT
+C 0x40d7 0xC000 ranura del cartucho
+C 0x40da en la ventana 0x8000
+C 0x40dc ENASLT
+C 0x40f4 0xC003 banco que se esta leyendo
+C 0x40f8 0xC003 banco que se esta leyendo
+C 0x4106 0xC004 semilla del azar
+C 0x410c multiplica: HL = HL x DE
+C 0x4110 0xC004 semilla del azar
+C 0x414e 0xF3E0 copia de R#1
+C 0x4153 R#0x01
+C 0x4155 el valor
+C 0x4156 WRTVDP
+C 0x415e 0xFFE7 copia de R#8
+C 0x4163 R#0x08
+C 0x4165 el valor
+C 0x4166 WRTVDP
+C 0x4169 0xF3E0 copia de R#1
+C 0x416e R#0x01
+C 0x4170 el valor
+C 0x4171 WRTVDP
+C 0x4177 apaga: Sin sprites y con la pantalla apagada
+C 0x417a 0xF3DF copia de R#0
+C 0x418b BIGFIL
+C 0x418e quita_sprites: Los 32 sprites fuera de la pantalla y sus colores sin poner
+C 0x419a 0xF0A0 en RAM: `out (datos),a / ret`
+C 0x419d 0xF0A2 su `ret`
+C 0x41a2 0xF0A6 en RAM: `out (control),a / ret`
+C 0x41a5 0xF0A8 su `ret`
+C 0x41aa 0xF0A9 en RAM: `out (paleta),a / ret`
+C 0x41ad 0xF0AB su `ret`
+C 0x41b3 0xF0A3 en RAM: `in a,(datos) / ret`
+C 0x41b6 0xF0A5 su `ret`
+C 0x41bb 0xF0AC en RAM: `in a,(estado) / ret`
+C 0x41be 0xF0AE su `ret`
+C 0x41c3 CHGMOD
+C 0x41c7 0xFAF5 DPPAGE: pagina que se ve
+C 0x41ca 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x41d1 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x41dc EXTROM: la rutina de la SUBROM que lleva IX
+C 0x41df R#0x07
+C 0x41e1 vale 0x00
+C 0x41e3 WRTVDP
+C 0x41e6 0xFFE7 copia de R#8
+C 0x41eb R#0x08
+C 0x41ed el valor
+C 0x41ee WRTVDP
+C 0x41f1 apaga: Sin sprites y con la pantalla apagada
+C 0x41f4 0xFFE8 copia de R#9
+C 0x41f9 R#0x09
+C 0x41fb el valor
+C 0x41fc WRTVDP
+C 0x41ff R#0x12
+C 0x4201 vale 0x0d
+C 0x4203 WRTVDP
+C 0x4206 0xF3E0 copia de R#1
+C 0x420b R#0x01
+C 0x420d el valor
+C 0x420e WRTVDP
+C 0x4211 0xF3E0 copia de R#1
+C 0x4216 R#0x01
+C 0x4218 el valor
+C 0x4219 WRTVDP
+C 0x421c R#0x05
+C 0x421e vale 0xf7
+C 0x4220 WRTVDP
+C 0x4223 R#0x0b
+C 0x4225 vale 0x01
+C 0x4227 WRTVDP
+C 0x422a R#0x06
+C 0x422c vale 0x1e
+C 0x422e WRTVDP
+C 0x4238 BIGFIL
+C 0x4247 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x4262 pinta_letra: La letra A en la direccion HL de la VRAM, a 4 bytes por letra en SCREE
+C 0x4273 x4
+C 0x4274 x8
+C 0x4275 0x4442 la letra ` `
+C 0x427a 0xC006 letras: color y marcas
+C 0x4285 0xC009 color de la letra en los dos nibles
+C 0x4288 0xC006 letras: color y marcas
+C 0x4291 0xC007 letra en negativo
+C 0x4294 0xC006 letras: color y marcas
+C 0x429d 0xC008 letra de doble alto
+C 0x42a3 NSTWRT
+C 0x42a8 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x42ae dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x42b4 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x42ba dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x42c0 0xF3DF copia de R#0
+C 0x42c7 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x42cd dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x42d3 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x42d9 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x42e0 0xC008 letra de doble alto
+C 0x42f1 HL + A
+C 0x42f3 sin pasar de pagina
+C 0x42f6 NSTWRT
+C 0x42fb dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x4301 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x4307 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x430d dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x4313 0xF3DF copia de R#0
+C 0x431a dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x4320 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x4326 dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x432c dos_puntos: Los dos puntos de arriba de C, como byte de la VRAM en A
+C 0x4335 0xF3DF copia de R#0
+C 0x433f HL + A
+C 0x4341 sin pasar de pagina
+C 0x4349 0xF3DF copia de R#0
+C 0x4354 HL + A
+C 0x4356 sin pasar de pagina
+C 0x435b 0xC007 letra en negativo
+C 0x435f dos_puntos_neg: Lo mismo, con el papel pintado
+C 0x4361 0xF3DF copia de R#0
+C 0x4366 un_punto: En SCREEN 7, un byte entero por punto
+C 0x4376 0xC009 color de la letra en los dos nibles
+C 0x437d 0xC009 color de la letra en los dos nibles
+C 0x438b 0xF3DF copia de R#0
+C 0x4390 un_punto_neg: Y un byte por punto
+C 0x43a2 0xC009 color de la letra en los dos nibles
+C 0x43ac 0xC009 color de la letra en los dos nibles
+C 0x43b9 0xC00A mando 1 (codigo sin uso)
+C 0x43bf 0xC00B mando 2 (codigo sin uso)
+C 0x43c5 0xC055 teclas: fila 8 y mandos
+C 0x43ce 0xC00A mando 1 (codigo sin uso)
+C 0x43d6 0xC00B mando 2 (codigo sin uso)
+C 0x43eb 0xC00D entrada anterior (codigo sin uso)
+C 0x43f9 0xC00D entrada anterior (codigo sin uso)
+C 0x43fc 0xC00C entrada filtrada (codigo sin uso)
+C 0x4403 0xC00D entrada anterior (codigo sin uso)
+C 0x440d 0xC055 teclas: fila 8 y mandos
+C 0x4746 vale 0x24
+C 0x4748 registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x478d vale 0x22
+C 0x478f registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x47d2 vale 0x20
+C 0x47d4 registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x4833 R#0x0f
+C 0x4837 registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x483f copia_lineal_fin: Espera a que el VDP acabe
+C 0x4842 R#0x0f
+C 0x4844 vale 0x00
+C 0x4846 registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x485a +0x00 X de origen (bajo)
+C 0x485f +0x01 X de origen (alto)
+C 0x4862 +0x02 Y de origen (bajo)
+C 0x4865 +0x03 pagina de origen
+C 0x486a +0x04 X de destino (bajo)
+C 0x486f +0x05 X de destino (alto)
+C 0x4873 +0x06 Y de destino (bajo)
+C 0x4876 +0x07 pagina de destino
+C 0x487b +0x08 ancho (bajo)
+C 0x487f +0x09 ancho (alto)
+C 0x4884 +0x0A alto (bajo)
+C 0x4888 +0x0B alto (alto)
+C 0x488b +0x0C color
+C 0x488f +0x0D sentido
+C 0x4894 +0x0E la orden
+C 0x489a espera_vdp: Espera al VDP. Como leer S#0 borra el aviso de cuadro, si lo habia hac
+C 0x489d R#0x11
+C 0x489f vale 0x20
+C 0x48a1 registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x48aa 0xC00E orden del VDP: 15 registros desde R#32
+C 0x48c3 estado: A = registro de estado A del VDP
+C 0x48cc estado: A = registro de estado A del VDP
+C 0x48e3 estado: A = registro de estado A del VDP
+C 0x48f1 espera_vdp_sin: Lo mismo, pero si habia cuadro lo pierde... salvo que la primera mirad
+C 0x48f4 R#0x11
+C 0x48f6 vale 0x20
+C 0x48f8 registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x4901 0xC01E orden que recupera el fondo
+C 0x490b espera_vdp: Espera al VDP. Como leer S#0 borra el aviso de cuadro, si lo habia hac
+C 0x490e R#0x11
+C 0x4910 vale 0x20
+C 0x4912 registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x491b 0xC00E orden del VDP: 15 registros desde R#32
+C 0x492f +0x00 X de origen (bajo)
+C 0x4934 +0x01 X de origen (alto)
+C 0x4937 +0x02 Y de origen (bajo)
+C 0x493a +0x03 pagina de origen
+C 0x493f +0x04 X de destino (bajo)
+C 0x4944 +0x05 X de destino (alto)
+C 0x4948 +0x06 Y de destino (bajo)
+C 0x494b +0x07 pagina de destino
+C 0x4950 +0x08 ancho (bajo)
+C 0x4954 +0x09 ancho (alto)
+C 0x4959 +0x0A alto (bajo)
+C 0x495d +0x0B alto (alto)
+C 0x4960 +0x0C color
+C 0x4964 +0x0D sentido
+C 0x4969 +0x0E la orden
+C 0x496f espera_vdp_sin: Lo mismo, pero si habia cuadro lo pierde... salvo que la primera mirad
+C 0x4972 R#0x11
+C 0x4974 vale 0x20
+C 0x4976 registro: R#C = B, a mano, y apunta la copia de la BIOS
+C 0x497f 0xC00E orden del VDP: 15 registros desde R#32
+C 0x499e HL + A
+C 0x49a0 sin pasar de pagina
+C 0x49b0 HL + A
+C 0x49b2 sin pasar de pagina
+C 0x49b5 NSTWRT
+C 0x49c6 0xC02E color de cada sprite (codigo sin uso)
+C 0x49c9 HL + A
+C 0x49cb sin pasar de pagina
+C 0x49d8 x4
+C 0x49d9 x8
+C 0x49da x16
+C 0x49e3 BIGFIL
+C 0x49f8 HL + A
+C 0x49fa sin pasar de pagina
+C 0x49fd NSTWRT
+C 0x4a10 x2
+C 0x4a11 x4
+C 0x4a12 x8
+C 0x4a13 x16
+C 0x4a18 NSTWRT
+C 0x4a2c NSTWRT
+C 0x4a4f 0xFD9F H.TIMI
+C 0x4a52 0xC04E copia del H.TIMI de antes
+C 0x4a5f 0xFD9F H.TIMI
+C 0x4a62 0xFDA0 H.TIMI: la direccion
+C 0x4a67 0xC054 teclas: fila 7
+C 0x4a6a 0xC055 teclas: fila 8 y mandos
+C 0x4a70 0xC04E copia del H.TIMI de antes
+C 0x4a73 0xFD9F H.TIMI
+C 0x4a7e 0xC053 contador de cuadros
+C 0x4a83 0xC053 contador de cuadros
+C 0x4a8e 0xF3F6 SCNCNT
+C 0x4a91 0xC053 contador de cuadros
+C 0x4a97 SNSMAT
+C 0x4a9a 0xC054 teclas: fila 7
+C 0x4a9f SNSMAT
+C 0x4aa2 0xC055 teclas: fila 8 y mandos
+C 0x4aa5 mandos: Si no hay flechas ni espacio, los dos mandos valen por la fila 8
+C 0x4aa8 cuadro_musica: La musica, un cuadro
+C 0x4aab cuadro_fx: Los efectos, un cuadro
+C 0x4ab2 0xC055 teclas: fila 8 y mandos
+C 0x4abd WRTPSG
+C 0x4ac2 RDPSG
+C 0x4aca WRTPSG
+C 0x4acf RDPSG
+C 0x4b08 pide_fx: El efecto de DE, por el canal B
+C 0x4b2f pide_fx: El efecto de DE, por el canal B
+C 0x4b54 0xC05A 20 fichas de efecto de sonido
+C 0x4b5f quedan?
+C 0x4b64 0xC122 efecto que manda (0xFF: ninguno)
+C 0x4b71 pide_fx_1: Rellena la ficha de 10 bytes que dice su primer byte
+C 0x4b75 0xC05A 20 fichas de efecto de sonido
+C 0x4b80 HL + A
+C 0x4b82 sin pasar de pagina
+C 0x4ba0 0xC125 el PSG ya esta preparado
+C 0x4ba6 fx_elige: Manda el efecto en marcha de numero mas bajo
+C 0x4ba9 fx_mezclador: Abre en R#7 lo que pide el efecto
+C 0x4bac fx_registro: Escribe el registro y el valor del paso
+C 0x4baf fx_pasos: Avanza todas las fichas en marcha
+C 0x4bb4 0xC125 el PSG ya esta preparado
+C 0x4bc1 WRTPSG
+C 0x4bc4 psg_lista: Parejas registro, valor hasta un 0xFF
+C 0x4bcb 0xC122 efecto que manda (0xFF: ninguno)
+C 0x4bce 0xC05A 20 fichas de efecto de sonido
+C 0x4bd4 +0x00 2 nuevo, 1 suena, 0 libre
+C 0x4be8 +0x00 2 nuevo, 1 suena, 0 libre
+C 0x4c05 +0x0A la ficha siguiente
+C 0x4c1b +0x08 su preparacion del PSG (alto)
+C 0x4c25 WRTPSG
+C 0x4c2a 0xC122 efecto que manda (0xFF: ninguno)
+C 0x4c37 RDPSG
+C 0x4c3f RDPSG
+C 0x4c4b WRTPSG
+C 0x4c4e 0xC122 efecto que manda (0xFF: ninguno)
+C 0x4c53 0xC123 su ficha
+C 0x4c58 +0x02 por donde va (bajo)
+C 0x4c5b +0x03 por donde va (alto)
+C 0x4c61 WRTPSG
+C 0x4c64 0xC05A 20 fichas de efecto de sonido
+C 0x4c6c +0x00 2 nuevo, 1 suena, 0 libre
+C 0x4c70 fx_paso: Un cuadro de una ficha
+C 0x4c7b +0x06 cuadros que faltan
+C 0x4c81 +0x06 cuadros que faltan
+C 0x4c85 +0x02 por donde va (bajo)
+C 0x4c88 +0x03 por donde va (alto)
+C 0x4c90 fx_acaba: Tono y volumen del canal B a cero, y ficha libre
+C 0x4c93 fx_repite: Al primer paso otra vez
+C 0x4c95 +0x02 por donde va (bajo)
+C 0x4c98 +0x03 por donde va (alto)
+C 0x4c9e +0x06 cuadros que faltan
+C 0x4ca5 WRTPSG
+C 0x4ca9 WRTPSG
+C 0x4cb0 WRTPSG
+C 0x4cb3 +0x00 2 nuevo, 1 suena, 0 libre
+C 0x4cb8 +0x04 principio (bajo)
+C 0x4cbb +0x05 principio (alto)
+C 0x4cbe +0x02 por donde va (bajo)
+C 0x4cc1 +0x03 por donde va (alto)
+C 0x4cc4 +0x06 cuadros que faltan
+C 0x4db3 pinta_capas: La hoja en la pagina 1 y cada capa con su color
+C 0x4db6 b01 busca_agujas: Recorre la rejilla y hace dos listas
+C 0x4dba mitad 1 de la ROM
+C 0x4dbc a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x4dc0 0xC866 orden de la capa (bit 7: por columnas)
+C 0x4dc5 0xC866 orden de la capa (bit 7: por columnas)
+C 0x4dcc capa_columnas: Por columnas
+C 0x4dcf a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x4dd3 capa_filas: Por filas
+C 0x4dd6 a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x4dda 0xC4A6 capa recien descomprimida
+C 0x4ddd 0xC867 principio de la fila o columna en curso
+C 0x4de1 0xC86A alto de la capa: 30
+C 0x4de6 siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x4def siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x4df4 pon_abajo: La casilla y a la de debajo
+C 0x4dfa capa_columnas_tira: Una tira
+C 0x4dff siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x4e02 pon_abajo: La casilla y a la de debajo
+C 0x4e07 capa_columnas_tira: Una tira
+C 0x4e0d HL + A
+C 0x4e0f sin pasar de pagina
+C 0x4e16 0xC867 principio de la fila o columna en curso
+C 0x4e1a 0xC867 principio de la fila o columna en curso
+C 0x4e1e 0xC86A alto de la capa: 30
+C 0x4e24 0xC4A6 capa recien descomprimida
+C 0x4e27 0xC867 principio de la fila o columna en curso
+C 0x4e2b 0xC869 ancho de la capa: 32
+C 0x4e30 siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x4e39 siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x4e3e pon_derecha: La casilla y a la de al lado
+C 0x4e44 capa_filas_tira: Una tira, igual que por columnas
+C 0x4e49 siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x4e4c pon_derecha: La casilla y a la de al lado
+C 0x4e51 capa_filas_tira: Una tira, igual que por columnas
+C 0x4e59 0xC867 principio de la fila o columna en curso
+C 0x4e5f HL + A
+C 0x4e61 sin pasar de pagina
+C 0x4e64 0xC867 principio de la fila o columna en curso
+C 0x4e68 0xC869 ancho de la capa: 32
+C 0x4e6e pagina 1
+C 0x4e70 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x4e73 SETPAG
+C 0x4e77 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x4e7d pagina 0
+C 0x4e7f 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x4e82 SETPAG
+C 0x4e86 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x4e89 0xC86B escenario que se dibuja
+C 0x4e90 0x4CC9 tabla CAPAS
+C 0x4e9d +0x00 la direccion de la capa
+C 0x4ea2 +0x00 la direccion de la capa
+C 0x4ead +0x00 la direccion de la capa
+C 0x4eb2 +0x00 la direccion de la capa
+C 0x4ec0 pagina 1
+C 0x4ec2 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x4ec5 SETPAG
+C 0x4ec9 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x4ecf pagina 0
+C 0x4ed1 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x4ed4 SETPAG
+C 0x4ed8 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x4edb pinta_capa: Las 26 filas de la capa, cada 8 puntos
+C 0x4ee0 +0x00 la direccion de la capa
+C 0x4ee5 +0x00 la direccion de la capa
+C 0x4ef1 pagina 1
+C 0x4ef3 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x4ef6 SETPAG
+C 0x4efa EXTROM: la rutina de la SUBROM que lleva IX
+C 0x4f03 pagina 0
+C 0x4f05 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x4f08 SETPAG
+C 0x4f0c EXTROM: la rutina de la SUBROM que lleva IX
+C 0x4f0f pinta_capa: Las 26 filas de la capa, cada 8 puntos
+C 0x4f13 0xC4E6 capa, desde su tercera fila
+C 0x4f20 pinta_casilla: La casilla A en
+C 0x4f34 0xCB34 agujas azules: X, Y y sus dos figuras
+C 0x4f38 +0x00 X (0: se acabo)
+C 0x4f3d x2
+C 0x4f3e x4
+C 0x4f3f x8
+C 0x4f48 x2
+C 0x4f49 x4
+C 0x4f4a x8
+C 0x4f56 +0x00 X (0: se acabo)
+C 0x4f5b pinta_aguja: La figura A de la fila de debajo de la pantalla, en las dos paginas
+C 0x4f5e 0xCC3D postura de las agujas azules
+C 0x4f68 0xCBB8 agujas rojas: X, Y y sus dos figuras
+C 0x4f6c +0x00 X (0: se acabo)
+C 0x4f71 x2
+C 0x4f72 x4
+C 0x4f73 x8
+C 0x4f77 +0x00 X (0: se acabo)
+C 0x4f7c x2
+C 0x4f7d x4
+C 0x4f7e x8
+C 0x4f8a +0x00 X (0: se acabo)
+C 0x4f8f pinta_aguja: La figura A de la fila de debajo de la pantalla, en las dos paginas
+C 0x4f92 0xCC3C postura de las agujas rojas
+C 0x4fb1 calca_figura: LMMM transparente de 24 x 12 puntos
+C 0x4fb5 mitad 0 de la ROM
+C 0x4fb7 a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x4fbb dibujo_12: Un dibujo de 12 x 12
+C 0x4fbe a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x4fc2 mitad 1 de la ROM
+C 0x4fc4 a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x4fc8 dibujo_12: Un dibujo de 12 x 12
+C 0x4fcb a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x4fcf mitad 0 de la ROM
+C 0x4fd1 a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x4fd5 dibujo: Un dibujo sin comprimir de C86E bytes por C86D lineas, de la ROM
+C 0x4fd8 a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x4fdc mitad 1 de la ROM
+C 0x4fde a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x4fe2 dibujo: Un dibujo sin comprimir de C86E bytes por C86D lineas, de la ROM
+C 0x4fe5 a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x4fe9 0xC126 rejilla de la partida: 32 x 28 casillas
+C 0x4ff8 0xC86C marca de los cruces de esta capa
+C 0x4ffb pagina 1
+C 0x4ffd 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x5000 SETPAG
+C 0x5004 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x500a pagina 0
+C 0x500c 0xFAF6 ACPAGE: pagina donde se escribe
+C 0x500f SETPAG
+C 0x5013 EXTROM: la rutina de la SUBROM que lleva IX
+C 0x5018 0xC869 ancho de la capa: 32
+C 0x501d 0xC86A alto de la capa: 30
+C 0x5020 0xC86B escenario que se dibuja
+C 0x5034 +0x00 la direccion de la capa
+C 0x5039 +0x00 la direccion de la capa
+C 0x5043 descomprime_capa: La capa HL
+C 0x504c 0xC86C marca de los cruces de esta capa
+C 0x5051 0xC86C marca de los cruces de esta capa
+C 0x5057 0xC4E6 capa, desde su tercera fila
+C 0x5065 pinta_casilla: La casilla A en
+C 0x5079 0xC4E6 capa, desde su tercera fila
+C 0x507c 0xC126 rejilla de la partida: 32 x 28 casillas
+C 0x508f 0xC86C marca de los cruces de esta capa
+C 0x509c quedan?
+C 0x50a6 figura_rara: Las casillas de 0x80 en adelante
+C 0x50d8 calca_figura: LMMM transparente de 24 x 12 puntos
+C 0x50e4 HL + A
+C 0x50e6 sin pasar de pagina
+C 0x510d mitad 0 de la ROM
+C 0x510f a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x5116 NSTWRT
+C 0x5119 siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x5123 siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x512d a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x5140 mitad 0 de la ROM
+C 0x5142 a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x5149 NSTWRT
+C 0x514c siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x5156 siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x5163 a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x516c a_sombra: Cada nible que no sea 0 pasa a 3
+C 0x5190 0xC871 una linea leida de la VRAM
+C 0x5195 NSETRD
+C 0x51a1 NSTWRT
+C 0x51a4 0xC871 una linea leida de la VRAM
+C 0x51dc 0xC86D alto del dibujo
+C 0x51df 0xC86E ancho del dibujo, en bytes
+C 0x51e2 0xC86D alto del dibujo
+C 0x51e8 0xC871 una linea leida de la VRAM
+C 0x51ed NSETRD
+C 0x51f9 NSTWRT
+C 0x51fc 0xC871 una linea leida de la VRAM
+C 0x523c 0xC86D alto del dibujo
+C 0x5242 0xC871 una linea leida de la VRAM
+C 0x5245 0xC86E ancho del dibujo, en bytes
+C 0x5258 0xC871 una linea leida de la VRAM
+C 0x525b 0xC86E ancho del dibujo, en bytes
+C 0x529a 0xC86B escenario que se dibuja
+C 0x52a1 0x8B4C tabla FICHAS
+C 0x52bd 0xC8DE cual de las dos paletas
+C 0x52c5 0xC8DD primera de las cuatro imagenes del fondo
+C 0x52c9 0xC8DD primera de las cuatro imagenes del fondo
+C 0x52cf desde la RAM 0x8000
+C 0x52d2 a la linea 0x00, byte 0x00
+C 0x52d5 vuelca_cuarto: 128 x 106 bytes de la RAM
+C 0x52d8 0xC8DD primera de las cuatro imagenes del fondo
+C 0x52df desde la RAM 0x8000
+C 0x52e2 a la linea 0x00, byte 0x80
+C 0x52e5 vuelca_cuarto: 128 x 106 bytes de la RAM
+C 0x52e8 0xC8DD primera de las cuatro imagenes del fondo
+C 0x52ed imagen_a_ram: Descomprime la imagen A de IMAGENES en la RAM de 0x8000
+C 0x52f0 desde la RAM 0x8000
+C 0x52f6 vuelca_cuarto: 128 x 106 bytes de la RAM
+C 0x52f9 0xC8DD primera de las cuatro imagenes del fondo
+C 0x52fe imagen_a_ram: Descomprime la imagen A de IMAGENES en la RAM de 0x8000
+C 0x5301 desde la RAM 0x8000
+C 0x5307 vuelca_cuarto: 128 x 106 bytes de la RAM
+C 0x530a a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x5315 recuadros: Cuatro filas de 45 lineas y una de 32
+C 0x531b a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x5325 recuadros_fila: Medio recuadro, cinco enteros y otro medio, de 45 lineas
+C 0x5334 +0x00 el recuadro que toca
+C 0x5341 0xC8DF ancho del recuadro, en bytes
+C 0x5346 0xC8E0 alto del recuadro
+C 0x534a recuadro_borde: Una linea entera de color 3
+C 0x534d recuadro_medio: Lineas de relleno
+C 0x5350 recuadro_borde: Una linea entera de color 3
+C 0x535a 0xC8DF ancho del recuadro, en bytes
+C 0x535f 0xC8E0 alto del recuadro
+C 0x5364 +0x00 el recuadro que toca
+C 0x536e recuadro_borde: Una linea entera de color 3
+C 0x5371 recuadro_medio: Lineas de relleno
+C 0x5374 recuadro_borde: Una linea entera de color 3
+C 0x537f 0xC86F el recuadro del borde se pinta
+C 0x5387 0xC8DF ancho del recuadro, en bytes
+C 0x538c 0xC8E0 alto del recuadro
+C 0x538f recuadro_borde: Una linea entera de color 3
+C 0x5392 recuadro_medio: Lineas de relleno
+C 0x5395 recuadro_borde: Una linea entera de color 3
+C 0x539b +0x00 el recuadro que toca
+C 0x53a0 0xC86F el recuadro del borde se pinta
+C 0x53a8 0xC8DF ancho del recuadro, en bytes
+C 0x53ad 0xC8E0 alto del recuadro
+C 0x53b1 recuadro_borde: Una linea entera de color 3
+C 0x53b4 recuadro_medio: Lineas de relleno
+C 0x53b7 recuadro_borde: Una linea entera de color 3
+C 0x53c1 0xC8DF ancho del recuadro, en bytes
+C 0x53c6 0xC8E0 alto del recuadro
+C 0x53cb +0x00 el recuadro que toca
+C 0x53d5 recuadro_borde: Una linea entera de color 3
+C 0x53d8 recuadro_medio: Lineas de relleno
+C 0x53db recuadro_borde: Una linea entera de color 3
+C 0x53e6 0xC86F el recuadro del borde se pinta
+C 0x53ee 0xC8DF ancho del recuadro, en bytes
+C 0x53f3 0xC8E0 alto del recuadro
+C 0x53f6 recuadro_borde: Una linea entera de color 3
+C 0x53f9 recuadro_medio: Lineas de relleno
+C 0x53fc recuadro_borde: Una linea entera de color 3
+C 0x5401 0xC8E0 alto del recuadro
+C 0x5407 NSTWRT
+C 0x540f 0xC8DF ancho del recuadro, en bytes
+C 0x5426 0xC8DF ancho del recuadro, en bytes
+C 0x542a NSTWRT
+C 0x5436 +0x00 el sitio del rotulo
+C 0x543d 0xC86E ancho del dibujo, en bytes
+C 0x5442 0xC86D alto del dibujo
+C 0x5445 +0x00 el sitio del rotulo
+C 0x544a +0x00 el sitio del rotulo
+C 0x5450 x4
+C 0x5451 x8
+C 0x5456 dibujo_alto: `dibujo` desde la primera mitad de la ROM
+C 0x545c 0xC86E ancho del dibujo, en bytes
+C 0x5461 0xC86D alto del dibujo
+C 0x546c a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x5470 dibujo: Un dibujo sin comprimir de C86E bytes por C86D lineas, de la ROM
+C 0x5473 a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x5479 0xC86E ancho del dibujo, en bytes
+C 0x547e 0xC86D alto del dibujo
+C 0x5481 mitad 1 de la ROM
+C 0x5489 a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x548d dibujo: Un dibujo sin comprimir de C86E bytes por C86D lineas, de la ROM
+C 0x5490 a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x5494 apaga: Sin sprites y con la pantalla apagada
+C 0x5497 0xF3DF copia de R#0
+C 0x549e R#0x00
+C 0x54a0 el valor
+C 0x54a1 WRTVDP
+C 0x54a8 desde la RAM 0x8000
+C 0x54ab a la linea 0x00, byte 0x00
+C 0x54ae vuelca_cuarto: 128 x 106 bytes de la RAM
+C 0x54b6 desde la RAM 0x8000
+C 0x54b9 a la linea 0x00, byte 0x80
+C 0x54bc vuelca_cuarto: 128 x 106 bytes de la RAM
+C 0x54c4 desde la RAM 0x8000
+C 0x54c7 a la linea 0x6A, byte 0x00
+C 0x54ca vuelca_cuarto: 128 x 106 bytes de la RAM
+C 0x54d2 desde la RAM 0x8000
+C 0x54d5 a la linea 0x6A, byte 0x80
+C 0x54d8 vuelca_cuarto: 128 x 106 bytes de la RAM
+C 0x54db 0xF3E0 copia de R#1
+C 0x54e0 R#0x01
+C 0x54e2 el valor
+C 0x54e3 WRTVDP
+C 0x54e6 a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x54e9 0xC055 teclas: fila 8 y mandos
+C 0x54ee titulo_melodias: Se ha pulsado la izquierda
+C 0x54f0 0xC055 teclas: fila 8 y mandos
+C 0x54f5 titulo_espera: Espacio
+C 0x5500 NSTWRT
+C 0x550f rotulo_tiempo: El rotulo donde va el tiempo
+C 0x5515 0xCA2A la hora leida: HH MM SS, una cifra por byte
+C 0x551c +0x00 la cifra
+C 0x5520 cifra: La cifra A
+C 0x552a +0x00 la cifra
+C 0x552e cifra: La cifra A
+C 0x5540 0x567F tabla IMAGENES
+C 0x5543 HL + A
+C 0x5545 sin pasar de pagina
+C 0x554a 0xC8E1 la imagen va por filas
+C 0x554f 0xC8E2 bytes por fila
+C 0x5554 0xC8E3 filas
+C 0x555d a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x5561 0xC8E1 la imagen va por filas
+C 0x5572 en la ventana 0x8000
+C 0x5574 ENASLT
+C 0x557c 0xC867 principio de la fila o columna en curso
+C 0x5580 0xC8E3 filas
+C 0x558a en la ventana 0x8000
+C 0x558c ENASLT
+C 0x559b siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x55a5 en la ventana 0x8000
+C 0x55a7 ENASLT
+C 0x55af imagen_abajo: Un byte y a la fila de debajo
+C 0x55bf siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x55c7 0xC001 ranura de la RAM en 0x8000
+C 0x55cc ENASLT
+C 0x55d9 imagen_abajo: Un byte y a la fila de debajo
+C 0x55e2 0xC8E2 bytes por fila
+C 0x55e5 HL + A
+C 0x55e7 sin pasar de pagina
+C 0x55f2 0xC867 principio de la fila o columna en curso
+C 0x55f6 0xC8E3 filas
+C 0x55ff 0xC867 principio de la fila o columna en curso
+C 0x5603 0xC8E2 bytes por fila
+C 0x560d en la ventana 0x8000
+C 0x560f ENASLT
+C 0x561e siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x5625 0xC001 ranura de la RAM en 0x8000
+C 0x562a ENASLT
+C 0x5632 imagen_derecha: Un byte y al de al lado
+C 0x5642 siguiente_byte: Lee en A el byte al que apunta DE y avanza
+C 0x564a 0xC001 ranura de la RAM en 0x8000
+C 0x564d en la ventana 0x8000
+C 0x564f ENASLT
+C 0x5657 0xC8E4 tanda de bytes leida de la ROM
+C 0x565c imagen_derecha: Un byte y al de al lado
+C 0x566d 0xC8E2 bytes por fila
+C 0x5670 HL + A
+C 0x5672 sin pasar de pagina
+C 0x5675 0xC867 principio de la fila o columna en curso
+C 0x5679 0xC8E2 bytes por fila
+C 0x56ca 0xC964 escenario al abrir CONFIG
+C 0x56d2 toca_musica: Empieza la melodia A
+C 0x56d7 0xC86E ancho del dibujo, en bytes
+C 0x56dc 0xC86D alto del dibujo
+C 0x56df mitad 0 de la ROM
+C 0x56e7 a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x56eb dibujo: Un dibujo sin comprimir de C86E bytes por C86D lineas, de la ROM
+C 0x56ee a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x56f7 pausa_corta: Unas 0x2000 vueltas de bucle
+C 0x56fa 0xC055 teclas: fila 8 y mandos
+C 0x56ff config_rapido: Derecha
+C 0x5701 0xC055 teclas: fila 8 y mandos
+C 0x5706 config_menos: Abajo
+C 0x5708 0xC055 teclas: fila 8 y mandos
+C 0x570d config_mas: Arriba
+C 0x570f 0xC055 teclas: fila 8 y mandos
+C 0x5714 config_lento: Izquierda
+C 0x5716 0xC054 teclas: fila 7
+C 0x571b config_cierra: Musiquilla, borra el cuadro con el fondo limpio de la pagina 1 y vuelv
+C 0x571d config_bucle: Una vuelta
+C 0x5724 quedan?
+C 0x5728 config_escenario: El numero de escenario, en decimal
+C 0x572b config_bucle: Una vuelta
+C 0x572d config_velocidad: La velocidad, en decimal
+C 0x5730 config_bucle: Una vuelta
+C 0x5732 0xCA52 velocidad (1 a 3)
+C 0x573a 0xCA52 velocidad (1 a 3)
+C 0x5741 0xCA52 velocidad (1 a 3)
+C 0x5746 0xCA52 velocidad (1 a 3)
+C 0x574e 0xCA52 velocidad (1 a 3)
+C 0x5754 0xCA52 velocidad (1 a 3)
+C 0x5759 0xCA27 numero de escenario (0 a 30)
+C 0x5760 0xCA27 numero de escenario (0 a 30)
+C 0x5767 0xCA27 numero de escenario (0 a 30)
+C 0x576c 0xCA27 numero de escenario (0 a 30)
+C 0x5774 0xCA27 numero de escenario (0 a 30)
+C 0x577a 0xCA27 numero de escenario (0 a 30)
+C 0x577f melodia 14
+C 0x5781 toca_musica: Empieza la melodia A
+C 0x5789 quedan?
+C 0x579b 0xC964 escenario al abrir CONFIG
+C 0x579f 0xCA27 numero de escenario (0 a 30)
+C 0x57b8 0xCA27 numero de escenario (0 a 30)
+C 0x57bb a_bcd: A en decimal, dos cifras
+C 0x57c1 dos_cifras: Las dos cifras BCD de A en HL
+C 0x57d4 0xCA52 velocidad (1 a 3)
+C 0x57d7 a_bcd: A en decimal, dos cifras
+C 0x57dd dos_cifras: Las dos cifras BCD de A en HL
+C 0x57ec cifra: La cifra A
+C 0x57f3 HL + A
+C 0x57f5 sin pasar de pagina
+C 0x57fb cifra: La cifra A
+C 0x5801 0x5829 tabla CIFRAS
+C 0x5804 HL + A
+C 0x5806 sin pasar de pagina
+C 0x5813 0xC86E ancho del dibujo, en bytes
+C 0x5818 0xC86D alto del dibujo
+C 0x581b mitad 0 de la ROM
+C 0x581e a_banco: De direccion lineal a banco puesto y HL en la ventana
+C 0x5822 dibujo: Un dibujo sin comprimir de C86E bytes por C86D lineas, de la ROM
+C 0x5825 a_banco_1: Vuelve a poner el cartucho y el banco 1, el del codigo
+C 0x774b 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x7752 WRTPSG
+C 0x7759 WRTPSG
+C 0x775d WRTPSG
+C 0x7761 WRTPSG
+C 0x776a 0x5856 tabla PARTITURAS
+C 0x776d HL + A
+C 0x776f sin pasar de pagina
+C 0x7775 0xC965 partitura en curso
+C 0x777a 0x5872 tabla INSTRUMENTOS
+C 0x777d HL + A
+C 0x777f sin pasar de pagina
+C 0x7785 0xC967 sus instrumentos
+C 0x778c 0xC9F6 pila de repeticiones, voz 0
+C 0x778f 0xCA08 su primer hueco
+C 0x7792 0xCA06 pila de repeticiones, voz 1
+C 0x7795 0xCA18 su primer hueco
+C 0x7798 0xCA16 pila de repeticiones, voz 2
+C 0x77a5 0xC965 partitura en curso
+C 0x77a9 0xC969 principio de las tres voces
+C 0x77c8 quedan?
+C 0x77cb 0xC969 principio de las tres voces
+C 0x77ce 0xC978 las tres fichas de voz, de 42 bytes
+C 0x77e1 +0x02 por donde va (alto)
+C 0x77e4 +0x04 principio (alto)
+C 0x77eb +0x00 fase de la envolvente (4: callada, bit 7: acabada)
+C 0x77f2 +0x06 cuadros de esta nota (alto)
+C 0x77fb 0xC971 la N (ruido) quita el tono
+C 0x77fe 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x7802 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x7808 0xC972 la orden, en esta pasada
+C 0x780d 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x7810 0xC978 las tres fichas de voz, de 42 bytes
+C 0x7818 0xC974 voz en curso (0 a 2)
+C 0x7825 voz: Un cuadro de la voz IX
+C 0x7828 0xC973 suma de volumenes
+C 0x782b +0x0F volumen
+C 0x782e 0xC973 suma de volumenes
+C 0x7836 0xC974 voz en curso (0 a 2)
+C 0x783c cuadro_voz: Una voz tras otra
+C 0x783e 0xC972 la orden, en esta pasada
+C 0x7844 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x784c 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x7856 0xC970 orden al motor: 0 toca, 1 se apaga, 0xFF callado
+C 0x785a +0x05 cuadros de esta nota (bajo)
+C 0x785d +0x06 cuadros de esta nota (alto)
+C 0x7861 +0x05 cuadros de esta nota (bajo)
+C 0x7864 +0x06 cuadros de esta nota (alto)
+C 0x786c +0x01 por donde va (bajo)
+C 0x786f +0x02 por donde va (alto)
+C 0x7875 0xC975 octava de esta nota
+C 0x7879 0xC976 +1 sostenido, -1 bemol
+C 0x7885 voz_acaba: La voz no da para mas
+C 0x7888 orden: La orden A
+C 0x788b voz_lee: Orden tras orden
+C 0x788f orden_ruido: `Nn`
+C 0x7894 orden_abre: `[n`
+C 0x7899 orden_cierra: `]`
+C 0x789e orden_instrumento: `*n`
+C 0x78a3 orden_portamento: `Pnota1 nota2`
+C 0x78a8 orden_arroba: `@n`
+C 0x78ad orden_tempo: `Tn`
+C 0x78b2 orden_volumen: `Vn`
+C 0x78b7 orden_octava: `On`, o `O+` y `O-` para subir y bajar una
+C 0x78bc octava_mas: Una octava mas para esta nota. Ninguna partitura la usa
+C 0x78c1 octava_menos: Una octava menos para esta nota. Ninguna partitura la usa
+C 0x78c6 orden_sostenido: `#`
+C 0x78cb orden_bemol: `$`
+C 0x78d0 orden_apaga: `>`
+C 0x78d3 nota: La nota A a periodo del PSG en HL
+C 0x78d6 voz_lee: Orden tras orden
+C 0x78de voz_suena: Guarda por donde va y manda el tono
+C 0x78e2 0xC972 la orden, en esta pasada
+C 0x78e7 +0x12 periodo (bajo)
+C 0x78ea +0x13 periodo (alto)
+C 0x78ed +0x00 fase de la envolvente (4: callada, bit 7: acabada)
+C 0x78f1 +0x01 por donde va (bajo)
+C 0x78f4 +0x02 por donde va (alto)
+C 0x78f7 +0x12 periodo (bajo)
+C 0x78fa +0x13 periodo (alto)
+C 0x78fd 0xC974 voz en curso (0 a 2)
+C 0x7901 manda_nota: Tono y mezclador
+C 0x7904 numero: El numero decimal que sigue en la partitura
+C 0x790a +0x1E desafinado (@)
+C 0x790e 0xC974 voz en curso (0 a 2)
+C 0x7912 x4
+C 0x7913 x8
+C 0x7915 0xC9F6 pila de repeticiones, voz 0
+C 0x7918 HL + A
+C 0x791a sin pasar de pagina
+C 0x7934 0xC974 voz en curso (0 a 2)
+C 0x7938 x4
+C 0x7939 x8
+C 0x793b 0xC9F6 pila de repeticiones, voz 0
+C 0x793e HL + A
+C 0x7940 sin pasar de pagina
+C 0x794b cierra_todo: Un `]` sin `[`
+C 0x7956 cierra_vuelve: Otra vuelta
+C 0x7959 cierra_vuelve: Otra vuelta
+C 0x7967 +0x03 principio (bajo)
+C 0x796a +0x04 principio (alto)
+C 0x796e 0xC974 voz en curso (0 a 2)
+C 0x7974 numero: El numero decimal que sigue en la partitura
+C 0x797f WRTPSG
+C 0x7988 RDPSG
+C 0x7990 WRTPSG
+C 0x7994 0xC971 la N (ruido) quita el tono
+C 0x7999 numero: El numero decimal que sigue en la partitura
+C 0x799d 0xC967 sus instrumentos
+C 0x79bc +0x25 vibrato: clase
+C 0x79c1 +0x23 vibrato: espera
+C 0x79c4 +0x24 vibrato: espera que queda
+C 0x79cb prepara_vibrato: Medio periodo C y profundidad B
+C 0x79ce numero: El numero decimal que sigue en la partitura
+C 0x79d2 0xC977 tempo (T): por cuanto se multiplica una duracion
+C 0x79d6 numero: El numero decimal que sigue en la partitura
+C 0x79da +0x0C volumen sostenido
+C 0x79de +0x0A ritmo de subida
+C 0x79e1 +0x0B ritmo de caida
+C 0x79e4 +0x0E cuadros antes del final en que se apaga
+C 0x79f1 numero: El numero decimal que sigue en la partitura
+C 0x79fd +0x10 octava
+C 0x7a01 +0x10 octava
+C 0x7a04 0xC975 octava de esta nota
+C 0x7a08 0xC975 octava de esta nota
+C 0x7a0d 0xC975 octava de esta nota
+C 0x7a14 0xC976 +1 sostenido, -1 bemol
+C 0x7a1a 0xC976 +1 sostenido, -1 bemol
+C 0x7a20 0x7DCA tabla NOTAS
+C 0x7a31 +0x23 vibrato: espera
+C 0x7a37 +0x24 vibrato: espera que queda
+C 0x7a3a +0x27 vibrato: medio periodo
+C 0x7a3d +0x28 vibrato: cuadros que quedan
+C 0x7a40 +0x1F vibrato: lo que se suma
+C 0x7a44 0xC976 +1 sostenido, -1 bemol
+C 0x7a4c HL + A
+C 0x7a4e sin pasar de pagina
+C 0x7a55 0xC975 octava de esta nota
+C 0x7a7a HL + A
+C 0x7a7c sin pasar de pagina
+C 0x7a7f +0x14 portamento: 1 sube, 0xFF baja
+C 0x7a85 +0x12 periodo (bajo)
+C 0x7a88 +0x13 periodo (alto)
+C 0x7a8d numero: El numero decimal que sigue en la partitura
+C 0x7a92 +0x11 duracion por defecto
+C 0x7a95 +0x11 duracion por defecto
+C 0x7a98 0xC977 tempo (T): por cuanto se multiplica una duracion
+C 0x7aa3 +0x05 cuadros de esta nota (bajo)
+C 0x7aa6 +0x06 cuadros de esta nota (alto)
+C 0x7aab 0xC96F hay que mandar el tono
+C 0x7aae vibrato: Un cuadro de vibrato
+C 0x7ab1 portamento: Un cuadro de portamento
+C 0x7ab4 0xC96F hay que mandar el tono
+C 0x7abb 0xC972 la orden, en esta pasada
+C 0x7ac0 envolvente: Fases
+C 0x7ac6 +0x0F volumen
+C 0x7acb +0x0F volumen
+C 0x7ace +0x0F volumen
+C 0x7ad3 +0x07 cuadros hasta el siguiente paso de volumen
+C 0x7ad6 manda_volumen: El volumen de la ficha al canal
+C 0x7ad9 +0x07 cuadros hasta el siguiente paso de volumen
+C 0x7ae1 env_sube: Hasta el volumen maximo
+C 0x7ae4 env_cae: Hasta el sostenido
+C 0x7ae7 env_sostiene: Hasta que le quedan los cuadros del final
+C 0x7aea env_apaga: Hasta 0
+C 0x7aed +0x0F volumen
+C 0x7af0 +0x09 volumen maximo
+C 0x7af7 +0x0F volumen
+C 0x7afc +0x0F volumen
+C 0x7aff +0x0A ritmo de subida
+C 0x7b05 +0x0C volumen sostenido
+C 0x7b08 +0x0F volumen
+C 0x7b0f +0x0F volumen
+C 0x7b14 +0x0F volumen
+C 0x7b17 +0x0B ritmo de caida
+C 0x7b1c +0x06 cuadros de esta nota (alto)
+C 0x7b22 +0x0E cuadros antes del final en que se apaga
+C 0x7b25 +0x05 cuadros de esta nota (bajo)
+C 0x7b2e +0x0F volumen
+C 0x7b31 env_calla: Fase 4
+C 0x7b33 +0x0D ritmo del final
+C 0x7b38 0xC972 la orden, en esta pasada
+C 0x7b3e +0x12 periodo (bajo)
+C 0x7b41 +0x13 periodo (alto)
+C 0x7b46 +0x08 volumen de ataque
+C 0x7b49 +0x0F volumen
+C 0x7b54 +0x09 volumen maximo
+C 0x7b57 +0x0F volumen
+C 0x7b62 +0x0C volumen sostenido
+C 0x7b65 +0x0F volumen
+C 0x7b68 +0x0F volumen
+C 0x7b6c env_calla: Fase 4
+C 0x7b6e +0x06 cuadros de esta nota (alto)
+C 0x7b74 +0x05 cuadros de esta nota (bajo)
+C 0x7b88 +0x0F volumen
+C 0x7b8e +0x00 fase de la envolvente (4: callada, bit 7: acabada)
+C 0x7b91 +0x07 cuadros hasta el siguiente paso de volumen
+C 0x7b94 manda_volumen: El volumen de la ficha al canal
+C 0x7b97 +0x27 vibrato: medio periodo
+C 0x7b9a +0x28 vibrato: cuadros que quedan
+C 0x7b9d +0x29 vibrato: profundidad
+C 0x7ba1 +0x26 vibrato: sentido
+C 0x7ba4 +0x1F vibrato: lo que se suma
+C 0x7ba7 +0x25 vibrato: clase
+C 0x7bac vibrato_salto: Clase 1
+C 0x7bb1 +0x26 vibrato: sentido
+C 0x7bbb +0x26 vibrato: sentido
+C 0x7bc2 +0x25 vibrato: clase
+C 0x7bc6 +0x20 vibrato: el lado corto
+C 0x7bc9 +0x21 vibrato: el lado largo
+C 0x7bd1 +0x22 vibrato: resto
+C 0x7be1 +0x26 vibrato: sentido
+C 0x7be5 +0x1F vibrato: lo que se suma
+C 0x7be9 +0x29 vibrato: profundidad
+C 0x7bee +0x24 vibrato: espera que queda
+C 0x7bf4 +0x24 vibrato: espera que queda
+C 0x7bf8 +0x28 vibrato: cuadros que quedan
+C 0x7bff +0x27 vibrato: medio periodo
+C 0x7c02 +0x28 vibrato: cuadros que quedan
+C 0x7c05 +0x25 vibrato: clase
+C 0x7c0a vib_triangulo: Clase 0
+C 0x7c0d vib_salta: Clase 1
+C 0x7c10 vib_sierra: Clase 2
+C 0x7c13 +0x28 vibrato: cuadros que quedan
+C 0x7c16 +0x1F vibrato: lo que se suma
+C 0x7c1a +0x1F vibrato: lo que se suma
+C 0x7c23 +0x29 vibrato: profundidad
+C 0x7c26 +0x1F vibrato: lo que se suma
+C 0x7c2b 0xC96F hay que mandar el tono
+C 0x7c2f +0x1F vibrato: lo que se suma
+C 0x7c35 +0x26 vibrato: sentido
+C 0x7c3a +0x26 vibrato: sentido
+C 0x7c3d +0x21 vibrato: el lado largo
+C 0x7c45 +0x22 vibrato: resto
+C 0x7c48 +0x28 vibrato: cuadros que quedan
+C 0x7c4b +0x25 vibrato: clase
+C 0x7c51 +0x22 vibrato: resto
+C 0x7c54 +0x21 vibrato: el lado largo
+C 0x7c57 +0x1F vibrato: lo que se suma
+C 0x7c5a +0x26 vibrato: sentido
+C 0x7c5d reparte: Suma el lado corto y resta el largo
+C 0x7c60 +0x22 vibrato: resto
+C 0x7c68 +0x1F vibrato: lo que se suma
+C 0x7c6d 0xC96F hay que mandar el tono
+C 0x7c75 +0x20 vibrato: el lado corto
+C 0x7c84 +0x20 vibrato: el lado corto
+C 0x7c8a reparte_varios: Hasta que el resto se acabe
+C 0x7c8e +0x11 duracion por defecto
+C 0x7c92 duracion: El numero de detras de la nota, o el ultimo que hubo, por el tempo
+C 0x7c96 +0x11 duracion por defecto
+C 0x7c9a marca_nota: Las marcas de una nota del portamento
+C 0x7c9d +0x12 periodo (bajo)
+C 0x7ca0 +0x13 periodo (alto)
+C 0x7ca8 +0x12 periodo (bajo)
+C 0x7cab +0x13 periodo (alto)
+C 0x7caf +0x12 periodo (bajo)
+C 0x7cb2 +0x13 periodo (alto)
+C 0x7cb5 +0x14 portamento: 1 sube, 0xFF baja
+C 0x7cc5 +0x14 portamento: 1 sube, 0xFF baja
+C 0x7cca +0x05 cuadros de esta nota (bajo)
+C 0x7ccd +0x06 cuadros de esta nota (alto)
+C 0x7cd0 +0x1C portamento: cuadros (bajo)
+C 0x7cd3 +0x1D portamento: cuadros (alto)
+C 0x7cdc +0x15 portamento de mas de un punto por cuadro
+C 0x7ce0 +0x16 portamento: recorrido (bajo)
+C 0x7ce3 +0x17 portamento: recorrido (alto)
+C 0x7ce6 +0x18 portamento: reparto (bajo)
+C 0x7ce9 +0x19 portamento: reparto (alto)
+C 0x7cf3 +0x1A portamento: resto (bajo)
+C 0x7cf6 +0x1B portamento: resto (alto)
+C 0x7cfb +0x15 portamento de mas de un punto por cuadro
+C 0x7d02 +0x10 octava
+C 0x7d05 0xC975 octava de esta nota
+C 0x7d09 0xC976 +1 sostenido, -1 bemol
+C 0x7d10 octava_mas: Una octava mas para esta nota. Ninguna partitura la usa
+C 0x7d15 octava_menos: Una octava menos para esta nota. Ninguna partitura la usa
+C 0x7d1a orden_sostenido: `#`
+C 0x7d1f orden_bemol: `$`
+C 0x7d24 +0x14 portamento: 1 sube, 0xFF baja
+C 0x7d29 +0x1C portamento: cuadros (bajo)
+C 0x7d2c +0x1D portamento: cuadros (alto)
+C 0x7d33 +0x1C portamento: cuadros (bajo)
+C 0x7d36 +0x1D portamento: cuadros (alto)
+C 0x7d39 +0x15 portamento de mas de un punto por cuadro
+C 0x7d3f +0x1A portamento: resto (bajo)
+C 0x7d42 +0x1B portamento: resto (alto)
+C 0x7d45 +0x16 portamento: recorrido (bajo)
+C 0x7d48 +0x17 portamento: recorrido (alto)
+C 0x7d4c +0x1A portamento: resto (bajo)
+C 0x7d4f +0x1B portamento: resto (alto)
+C 0x7d52 +0x18 portamento: reparto (bajo)
+C 0x7d55 +0x19 portamento: reparto (alto)
+C 0x7d5c +0x1A portamento: resto (bajo)
+C 0x7d5f +0x1B portamento: resto (alto)
+C 0x7d62 resbala: Un punto arriba o abajo
+C 0x7d64 resbala: Un punto arriba o abajo
+C 0x7d67 +0x1A portamento: resto (bajo)
+C 0x7d6a +0x1B portamento: resto (alto)
+C 0x7d6d +0x16 portamento: recorrido (bajo)
+C 0x7d70 +0x17 portamento: recorrido (alto)
+C 0x7d74 +0x1A portamento: resto (bajo)
+C 0x7d77 +0x1B portamento: resto (alto)
+C 0x7d7a +0x18 portamento: reparto (bajo)
+C 0x7d7d +0x19 portamento: reparto (alto)
+C 0x7d83 portamento_varios: Varios puntos en este cuadro
+C 0x7d85 +0x1A portamento: resto (bajo)
+C 0x7d88 +0x1B portamento: resto (alto)
+C 0x7d8c +0x12 periodo (bajo)
+C 0x7d8f +0x13 periodo (alto)
+C 0x7d92 +0x14 portamento: 1 sube, 0xFF baja
+C 0x7d9d +0x12 periodo (bajo)
+C 0x7da0 +0x13 periodo (alto)
+C 0x7da5 0xC96F hay que mandar el tono
+C 0x7da9 digito: Una cifra
+C 0x7daf digito: Una cifra
+C 0x7df8 cierra_canal: Y lo cierra
+C 0x7dfa manda_tono: Periodo mas vibrato al canal
+C 0x7dfd abre_canal: Abre el canal C en R#7
+C 0x7e03 +0x29 vibrato: profundidad
+C 0x7e0b +0x1F vibrato: lo que se suma
+C 0x7e16 0xC974 voz en curso (0 a 2)
+C 0x7e1b WRTPSG
+C 0x7e20 WRTPSG
+C 0x7e28 bit_canal: E = el bit del canal en R#7, y el del ruido C si hay ruido
+C 0x7e30 RDPSG
+C 0x7e37 WRTPSG
+C 0x7e3f bit_canal: E = el bit del canal en R#7, y el del ruido C si hay ruido
+C 0x7e44 RDPSG
+C 0x7e4b WRTPSG
+C 0x7e5b 0xC971 la N (ruido) quita el tono
+C 0x7e64 +0x0F volumen
+C 0x7e68 0xC974 voz en curso (0 a 2)
+C 0x7e6d WRTPSG
+C 0x7e72 +0x12 periodo (bajo)
+C 0x7e75 +0x13 periodo (alto)
+C 0x7e78 manda_tono: Periodo mas vibrato al canal
